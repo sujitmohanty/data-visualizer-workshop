@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kosmos-KI Data-Visualizer</title>
+<style>
+/* Look & feel taken from the Kosmos-KI Schulung (Blue #00448A, Green #50CF62, Teal #0F766E) */
+:root {
+  --blue: #00448a; --blue-deep: #002f63; --blue-soft: #eaf2fb; --blue-tint: #f4f8fd;
+  --green: #50cf62; --green-dark: #1d7f32; --green-soft: #e9f9ec;
+  --teal: #0f766e; --teal-soft: #e6f6f4;
+  --amber: #b45309; --amber-soft: #fef3c7;
+  --rose: #b91c1c; --rose-soft: #fee2e2;
+  --text: #161b22; --muted: #525d6d; --bg: #ffffff; --surface: #f7f9fc; --panel: #f1f4f8;
+  --line: #dde3ec; --code: #f5f7fa;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(10,30,60,.05); --shadow-md: 0 6px 20px rgba(0,47,99,.10);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--blue); text-underline-offset: 2px; }
+
+/* language switch: hide the other language */
+html[lang="de"] .en, html[lang="en"] .de { display: none !important; }
+
+/* top bar */
+.topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 18px;
+  background: linear-gradient(90deg, var(--blue-deep) 0%, var(--blue) 100%); color: #fff; border-bottom: 3px solid var(--green); }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; min-width: 0; }
+.brand-mark { font-weight: 900; letter-spacing: .09em; background: #fff; color: var(--blue); padding: 4px 8px; border-radius: 5px; font-size: 13px; flex: none; }
+.brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.brand-text span { opacity: .82; margin-left: 4px; }
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.lang { display: flex; background: rgba(255,255,255,.16); border-radius: 999px; padding: 2px; }
+.lang button { border: 0; background: transparent; color: #fff; padding: 4px 10px; border-radius: 999px; cursor: pointer; font: 700 12.5px var(--font); }
+.lang button.on { background: #fff; color: var(--blue); }
+.navtoggle { display: none; border: 0; background: transparent; color: #fff; font-size: 21px; cursor: pointer; padding: 4px 6px; }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 60px); }
+.sidebar { border-right: 1px solid var(--line); background: var(--surface); padding: 14px 12px 40px; overflow-y: auto; position: sticky; top: 60px; height: calc(100vh - 60px); }
+.sidebar h4 { margin: 14px 10px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 800; }
+.sidebar a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 2px 0; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14.5px; font-weight: 500; }
+.sidebar a:hover { background: #e8eef6; }
+.sidebar a.on { background: var(--blue); color: #fff; font-weight: 600; }
+.rung { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--blue-soft); color: var(--blue); }
+.sidebar a.on .rung { background: rgba(255,255,255,.2); color: #fff; }
+
+main { padding: 28px 40px 80px; max-width: 1060px; width: 100%; min-width: 0; }
+section.page { padding-bottom: 26px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
+section.page:last-child { border-bottom: 0; }
+.page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.rungbig { flex: none; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 20px; }
+.page-head h1 { margin: 0; font-size: 28px; line-height: 1.18; letter-spacing: -.015em; color: var(--blue-deep); }
+.lead { margin: 6px 0 0; color: var(--muted); font-size: 16.5px; max-width: 72ch; }
+h2 { font-size: 20px; margin: 26px 0 10px; color: var(--blue-deep); }
+h3 { font-size: 17px; margin: 20px 0 8px; }
+p, li { max-width: 78ch; }
+li { margin-bottom: 5px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0 20px; font-size: 14.5px; }
+th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: var(--surface); font-weight: 700; color: var(--blue-deep); }
+.tablewrap { overflow-x: auto; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code); padding: 1px 5px; border-radius: 4px; color: var(--blue-deep); }
+kbd { font: 600 12px var(--mono); background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; border-radius: 4px; }
+
+/* hero + trio */
+.hero-strip { background: linear-gradient(135deg, var(--blue-tint) 0%, #eefaf0 100%); border: 1px solid #cfe0f4; border-left: 5px solid var(--blue); border-radius: var(--radius); padding: 18px 20px; margin: 0 0 18px; }
+.hero-strip p { margin: 0 0 8px; } .hero-strip p:last-child { margin: 0; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 22px; }
+.trio-card { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow-sm); }
+.trio-card.pain { border-top: 4px solid #d97706; background: #fffcf5; }
+.trio-card.ai { border-top: 4px solid var(--blue); background: var(--blue-tint); }
+.trio-card.human { border-top: 4px solid var(--green); background: #f4fcf5; }
+.kicker { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.trio-card strong { display: block; font-size: 15px; line-height: 1.3; margin-bottom: 6px; }
+.trio-card p { margin: 0; font-size: 13.8px; color: var(--muted); line-height: 1.5; }
+
+/* three phases flow */
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: stretch; margin: 16px 0 20px; }
+.flow .step { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: #fff; box-shadow: var(--shadow-sm); }
+.flow .step .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 13px; margin-bottom: 6px; }
+.flow .step strong { display: block; margin-bottom: 4px; }
+.flow .step p { margin: 0; font-size: 13.8px; color: var(--muted); }
+.flow .step .who { display: block; margin-top: 8px; font-size: 12.5px; }
+.flow .arrow { display: grid; place-items: center; color: var(--green-dark); font-size: 22px; font-weight: 800; }
+
+/* badges & callouts */
+.badge-sec, .badge-open { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.badge-sec { background: var(--teal-soft); color: var(--teal); border: 1px solid #99d8cf; }
+.badge-open { background: var(--amber-soft); color: var(--amber); border: 1px solid #f5cb78; }
+.callout { border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; background: var(--blue-soft); border: 1px solid #d1e2f6; }
+.callout.green { background: var(--green-soft); border-color: #bce6c4; }
+.callout.warn { background: #fff8eb; border-color: #f3d098; }
+.callout.stop { background: var(--rose-soft); border-color: #f5b5b5; }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.callout ul { padding-left: 20px; }
+
+/* steps */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 14px 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 2px 0 12px 42px; max-width: none; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+
+/* prompt boxes */
+.codebox { border: 1px solid var(--line); border-radius: var(--radius); background: #fbfcfe; margin: 12px 0; overflow: hidden; }
+.codebox-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px 6px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.codebox-bar .cb-title { font-size: 13px; font-weight: 700; color: var(--blue-deep); }
+.codebox-bar .cb-where { font-weight: 500; color: var(--muted); margin-left: 6px; }
+.codebox pre { margin: 0; padding: 14px 18px; overflow: auto; font: 13.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 460px; }
+.ph { background: var(--green-soft); color: var(--green-dark); padding: 0 3px; border-radius: 4px; font-weight: 700; }
+.copy { border: 1px solid var(--line); background: #fff; border-radius: 7px; font: 600 12.5px var(--font); padding: 4px 11px; cursor: pointer; color: var(--blue); flex: none; }
+.copy:hover { border-color: var(--blue); background: var(--blue-tint); }
+.copy.ok { color: var(--green-dark); border-color: var(--green); background: var(--green-soft); }
+.tag { display: inline-block; font-size: 11.5px; border-radius: 999px; padding: 1px 8px; background: var(--blue-soft); color: var(--blue); margin-left: 6px; font-weight: 700; vertical-align: 1px; }
+.tag.dv { background: var(--teal-soft); color: var(--teal); }
+.tag.terra { background: var(--amber-soft); color: var(--amber); }
+
+/* screenshot placeholders */
+.shotrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+figure.shot { margin: 14px 0; }
+figure.shot img { width: 100%; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); display: block; }
+figure.shot.ph-img { border: 2px dashed #b9c6d8; border-radius: var(--radius); background: var(--surface); min-height: 150px; display: grid; place-items: center; text-align: center; padding: 18px; color: var(--muted); font-size: 14px; }
+figure.shot.ph-img b { display: block; color: var(--blue-deep); margin-bottom: 4px; }
+figure.shot figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; box-shadow: var(--shadow-sm); }
+.card h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--blue-deep); }
+.card p, .card ul { margin: 0; font-size: 14px; color: var(--muted); }
+.card ul { padding-left: 18px; }
+.card .uc { display: inline-block; font-size: 11.5px; font-weight: 700; background: var(--panel); color: var(--muted); border-radius: 999px; padding: 0 7px; margin-right: 4px; }
+
+details.more { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; margin: 12px 0; }
+details.more > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--blue-deep); }
+details.more > div { padding: 0 14px 12px; }
+
+footer.foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .navtoggle { display: block; }
+  .sidebar { position: fixed; top: 60px; left: 0; width: 280px; z-index: 25; transform: translateX(-100%); transition: transform .2s; box-shadow: var(--shadow-md); }
+  .sidebar.open { transform: none; }
+  main { padding: 20px 16px 60px; }
+  .trio { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .flow .arrow { transform: rotate(90deg); }
+  .page-head h1 { font-size: 23px; }
+  .brand-text span { display: none; }
+}
+@media print {
+  .topbar, .sidebar, .copy { display: none !important; }
+  .layout { display: block; }
+  .codebox pre { max-height: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="navtoggle" id="navtoggle" type="button" aria-label="Navigation" aria-expanded="false">☰</button>
+  <a class="brand" href="#start">
+    <span class="brand-mark">KOSMOS</span>
+    <span class="brand-text"><strong>Kosmos-KI</strong> <span class="de">Data-Visualizer · Anleitung</span><span class="en">Data-Visualizer · Tutorial</span></span>
+  </a>
+  <div class="top-actions">
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-lang="de" class="on">DE</button><button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Inhalt">
+  <h4><span class="de">Loslegen</span><span class="en">Get started</span></h4>
+  <a href="#start"><span class="rung">0</span><span class="de">Was ist das?</span><span class="en">What is it?</span></a>
+  <a href="#erstes"><span class="rung">1</span><span class="de">Erstes Diagramm</span><span class="en">First chart</span></a>
+  <a href="#excel"><span class="rung">2</span><span class="de">Eigene Excel-Datei</span><span class="en">Your own Excel file</span></a>
+  <a href="#nachschaerfen"><span class="rung">3</span><span class="de">Nachschärfen &amp; Export</span><span class="en">Refine &amp; export</span></a>
+  <h4><span class="de">Vertiefen</span><span class="en">Go further</span></h4>
+  <a href="#ablauf"><span class="rung">4</span><span class="de">Recherche → Tabelle → Diagramm</span><span class="en">Research → table → chart</span></a>
+  <a href="#regeln"><span class="rung">5</span><span class="de">Die Regeln</span><span class="en">The rules</span></a>
+  <a href="#vorlagen"><span class="rung">6</span><span class="de">Vorlagen zum Kopieren</span><span class="en">Templates to copy</span></a>
+  <a href="#tipps"><span class="rung">7</span><span class="de">Tipps &amp; Eigenheiten</span><span class="en">Tips &amp; quirks</span></a>
+  <a href="#ideen"><span class="rung">8</span><span class="de">Ideen je Abteilung</span><span class="en">Ideas by department</span></a>
+</nav>
+
+<main id="main">
+
+<!-- ============ 0 ============ -->
+<section class="page" id="start">
+  <div class="page-head"><div class="rungbig">0</div><div>
+    <h1><span class="de">Was ist der Data-Visualizer?</span><span class="en">What is the Data-Visualizer?</span></h1>
+    <p class="lead de">Eine Frage oder eine Datei rein – ein fertiges Diagramm mit Quellenangabe raus. Direkt im Chat von Kosmos-KI.</p>
+    <p class="lead en">A question or a file goes in, a finished chart with its source comes out. Right in the Kosmos-KI chat.</p>
+  </div></div>
+
+  <div class="hero-strip">
+    <div class="de">
+      <p>Der <b>Data-Visualizer</b> ist ein Modell in der Modellauswahl von Kosmos-KI. Sie schreiben in normaler Sprache, welches Diagramm Sie brauchen. Er sucht die Zahlen im Web <b>oder</b> nimmt sie aus Ihrer hochgeladenen Datei, zeichnet das Diagramm und schreibt die Quelle direkt darunter.</p>
+      <p>Er läuft in der <span class="badge-sec">🔒 geschlossenen KOSMOS KI</span>: Hier dürfen auch vertrauliche Zahlen hinein.</p>
+    </div>
+    <div class="en">
+      <p>The <b>Data-Visualizer</b> is a model in the Kosmos-KI model picker. You write in plain language which chart you need. It searches the web for the figures <b>or</b> takes them from a file you upload, draws the chart and puts the source right underneath.</p>
+      <p>It runs in the <span class="badge-sec">🔒 closed KOSMOS KI</span>: confidential figures may go in here too.</p>
+    </div>
+  </div>
+
+  <div class="trio">
+    <div class="trio-card pain">
+      <span class="kicker"><span class="de">Weg mit der Routine</span><span class="en">Goodbye, routine</span></span>
+      <strong class="de">Kein Zahlen-Abtippen und Diagramm-Basteln</strong><strong class="en">No more copying figures and fiddling with charts</strong>
+      <p class="de">Studien durchsuchen, Werte in Excel übertragen, Diagramm formatieren, Quelle nachtragen – das kostet schnell eine Stunde.</p>
+      <p class="en">Searching studies, typing values into Excel, formatting the chart, adding the source: that easily takes an hour.</p>
+    </div>
+    <div class="trio-card ai">
+      <span class="kicker"><span class="de">Kosmos-KI übernimmt</span><span class="en">Kosmos-KI takes over</span></span>
+      <strong class="de">Diagramm in 20–60 Sekunden</strong><strong class="en">A chart in 20–60 seconds</strong>
+      <p class="de">Zahlen finden oder aus der Datei lesen, zeichnen, Quelle eintragen, Download als PNG, PDF oder Excel.</p>
+      <p class="en">Finding the figures or reading them from the file, drawing, adding the source, download as PNG, PDF or Excel.</p>
+    </div>
+    <div class="trio-card human">
+      <span class="kicker"><span class="de">Zucker auf dem Kuchen</span><span class="en">Sugar on the cake</span></span>
+      <strong class="de">Sie prüfen und entscheiden</strong><strong class="en">You check and decide</strong>
+      <p class="de">Stimmt die Quelle? Passen zwei Stichproben? Erzählt das Diagramm die richtige Geschichte für Ihr Team?</p>
+      <p class="en">Is the source right? Do two spot checks match? Does the chart tell the right story for your team?</p>
+    </div>
+  </div>
+
+  <h2><span class="de">Was er kann – und was nicht</span><span class="en">What it can and can't do</span></h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th class="de">✅ Kann</th><th class="en">✅ Can</th><th class="de">❌ Kann nicht</th><th class="en">❌ Can't</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="de">Balken, Linien, gestapelte Balken, Heatmaps, Torten (bis 5 Teile)</td><td class="en">Bars, lines, stacked bars, heatmaps, pies (up to 5 slices)</td>
+        <td class="de">Landkarten (stattdessen: sortierte Balken je Region)</td><td class="en">Maps (instead: sorted bars per region)</td>
+      </tr>
+      <tr>
+        <td class="de">Zahlen im Web suchen und als Quelle nennen</td><td class="en">Find figures on the web and name the source</td>
+        <td class="de">Prüfen, ob eine Quelle seriös ist – das machen Sie</td><td class="en">Judge whether a source is trustworthy: that's your job</td>
+      </tr>
+      <tr>
+        <td class="de">Dateien lesen: Excel (.xlsx), CSV, PDF, Word, PowerPoint</td><td class="en">Read files: Excel (.xlsx), CSV, PDF, Word, PowerPoint</td>
+        <td class="de">Alte .xls-Dateien, Excel-Dateien bearbeiten oder zusammenführen</td><td class="en">Old .xls files; editing or merging Excel files</td>
+      </tr>
+      <tr>
+        <td class="de">Ein Diagramm pro Nachricht, beliebig viele Nachfragen</td><td class="en">One chart per message, as many follow-ups as you like</td>
+        <td class="de">Mehrere Diagramme auf einmal, ganze Dashboards</td><td class="en">Several charts at once, whole dashboards</td>
+      </tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="page" id="erstes">
+  <div class="page-head"><div class="rungbig">1</div><div>
+    <h1><span class="de">Ihr erstes Diagramm in 1 Minute</span><span class="en">Your first chart in 1 minute</span></h1>
+    <p class="lead de">Ohne Datei, ohne Vorbereitung: Der Data-Visualizer recherchiert selbst. Beispiel: Was machen Kinder in ihrer Freizeit?</p>
+    <p class="lead en">No file, no preparation: the Data-Visualizer does the research itself. Example: what do children do in their free time?</p>
+  </div></div>
+
+  <div class="callout de">
+    <p><b>Die KIM-Studie</b> („Kindheit, Internet, Medien“) des Medienpädagogischen Forschungsverbunds Südwest (mpfs) untersucht regelmäßig, wie Kinder von 6 bis 13 Jahren in Deutschland Medien nutzen – Bücher, Spiele, Apps, Fernsehen. Öffentlich, oft zitiert und nah an unseren Lesern und Spielern.</p>
+  </div>
+  <div class="callout en">
+    <p><b>The KIM study</b> ("Kindheit, Internet, Medien", childhood, internet, media) by the Medienpädagogischer Forschungsverbund Südwest (mpfs) regularly surveys how children aged 6 to 13 in Germany use media: books, games, apps, TV. Public, widely quoted and close to our readers and players.</p>
+  </div>
+
+  <ol class="steps">
+    <li class="de"><b>Neuer Chat</b> → oben in der Modellauswahl <b>Data-Visualizer</b> wählen. Im <code>+</code>-Menü müssen Sie <b>nichts einschalten</b> – die Websuche hat er selbst eingebaut.</li>
+    <li class="en"><b>New chat</b> → pick <b>Data-Visualizer</b> in the model picker at the top. You <b>don't need to switch anything on</b> in the <code>+</code> menu: it has its own web search.</li>
+    <li class="de"><b>Diesen Auftrag einfügen</b> und absenden:</li>
+    <li class="en"><b>Paste this request</b> and send it:</li>
+  </ol>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Auftrag: KIM-Freizeitaktivitäten</span><span class="en">Request: KIM leisure activities</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Erstelle ein sortiertes Balkendiagramm der 10 häufigsten Freizeitaktivitäten von Kindern (6–13 Jahre) in Deutschland laut der aktuellen KIM-Studie des mpfs, Anteil „mindestens einmal pro Woche“. Nenne im Text das Erhebungsjahr und die Quelle. Export: PNG, PDF, Excel.</pre>
+<pre class="en">Create a sorted bar chart of the 10 most common leisure activities of children (aged 6–13) in Germany according to the latest KIM study by the mpfs, share "at least once a week". State the survey year and the source in the text. Export: PNG, PDF, Excel.</pre>
+  </div>
+  <p class="en" style="font-size:14px;color:var(--muted)">The agent answers in the language you write in, so the chart's text comes out in English.</p>
+
+  <figure class="shot de">
+    <img src="prompt_drei_aufgaben_de.png" alt="Ein Prompt, drei Aufgaben: welche Teile des Auftrags Recherche, Daten und Visualisierung verlangen">
+    <figcaption>Ein Prompt, drei Aufgaben: Recherche (blau), Daten extrahieren (grün), Visualisieren und Exportieren (orange).</figcaption>
+  </figure>
+  <figure class="shot en">
+    <img src="prompt_three_tasks_en.png" alt="One prompt, three tasks: which parts of the request ask for research, data and visualisation">
+    <figcaption>One prompt, three tasks: research (blue), extracting data (green), visualising and exporting (orange).</figcaption>
+  </figure>
+
+  <ol class="steps" start="3" style="counter-reset: s 2">
+    <li class="de"><b>20–60 Sekunden warten.</b> Dann erscheint das Diagramm im Chat, darunter die Download-Links.</li>
+    <li class="en"><b>Wait 20–60 seconds.</b> Then the chart appears in the chat, with the download links below it.</li>
+    <li class="de"><b>Prüfen:</b> Steht unter dem Titel die Quelle (mpfs)? Öffnen Sie den Link und vergleichen Sie zwei Balken mit der Studie.</li>
+    <li class="en"><b>Check:</b> is the source (mpfs) shown under the title? Open the link and compare two bars with the study.</li>
+  </ol>
+
+  <div class="shotrow">
+    <figure class="shot">
+  <img src="kosmos_annotated.png" alt="Der Auftrag im Chat, Modell Data-Visualizer ausgewählt">
+  <figcaption><span class="de">Der Auftrag im Chat, Modell „Data-Visualizer“ ausgewählt</span><span class="en">The request in the chat, model "Data-Visualizer" selected</span></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="result_output.png" alt="Der Auftrag im Chat, Modell Data-Visualizer ausgewählt">
+      <figcaption><span class="de">Der Auftrag im Chat, Modell „Data-Visualizer“ ausgewählt</span><span class="en">The request in the chat, model "Data-Visualizer" selected</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="callout green de"><p><b>Tipp:</b> Nennen Sie immer <b>Anzahl</b> („Top 10“) und <b>Diagrammtyp</b> („sortiertes Balkendiagramm“). Sonst entscheidet der Data-Visualizer selbst – „Top“ wird dann zum Beispiel zu Top 3.</p></div>
+  <div class="callout green en"><p><b>Tip:</b> always name the <b>number</b> ("top 10") and the <b>chart type</b> ("sorted bar chart"). Otherwise the Data-Visualizer decides for you; "top" becomes top 3, for example.</p></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="page" id="excel">
+  <div class="page-head"><div class="rungbig">2</div><div>
+    <h1><span class="de">Ihre eigene Excel-Datei als Diagramm</span><span class="en">Your own Excel file as a chart</span></h1>
+    <p class="lead de">Verkaufszahlen, Umfrageergebnisse, App-Statistiken: Datei hochladen, Wunsch formulieren, fertig.</p>
+    <p class="lead en">Sales figures, survey results, app statistics: upload the file, say what you want, done.</p>
+  </div></div>
+
+  <ol class="steps">
+    <li class="de"><b>Datei vorbereiten.</b> Eine saubere Tabelle mit Überschriften in der ersten Zeile. Gespeichert als <code>.xlsx</code> oder <code>.csv</code> (alte <code>.xls</code>-Dateien vorher in Excel als <code>.xlsx</code> speichern). Namen und E-Mail-Adressen entfernen.</li>
+    <li class="en"><b>Prepare the file.</b> A clean table with headers in the first row. Saved as <code>.xlsx</code> or <code>.csv</code> (save old <code>.xls</code> files as <code>.xlsx</code> in Excel first). Remove names and e-mail addresses.</li>
+    <li class="de"><b>Neuer Chat</b> mit dem Modell <b>Data-Visualizer</b>. Datei per <code>+</code> → <b>Dateien hochladen</b> anhängen (oder einfach in das Eingabefeld ziehen).</li>
+    <li class="en"><b>New chat</b> with the <b>Data-Visualizer</b> model. Attach the file via <code>+</code> → <b>Upload files</b> (or just drag it into the input box).</li>
+    <li class="de"><b>Wunsch formulieren</b>, zum Beispiel:</li>
+    <li class="en"><b>Say what you want</b>, for example:</li>
+  </ol>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Auftrag: Diagramm aus der eigenen Datei</span><span class="en">Request: chart from your own file</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Zeige den Umsatz je Produktlinie 2022–2025 als gruppierte Balken, ein Balken pro Produktlinie und Jahr. Jahre sind Kategorien, keine Zahlen. Nutze nur die Werte aus der Datei, ohne Umrechnung. Export: PNG und Excel.</pre>
+<pre class="en">Show revenue per product line 2022–2025 as grouped bars, one bar per product line and year. Years are categories, not numbers. Use only the values from the file, without conversion. Export: PNG and Excel.</pre>
+  </div>
+
+  <ol class="steps" start="4" style="counter-reset: s 3">
+    <li class="de"><b>Nicht erschrecken:</b> Zuerst erscheint <b>„No sources found“</b> (bzw. „Keine Quellen gefunden“). Das ist nur eine Statusmeldung von OpenWebUI. Das Diagramm folgt nach 20–30 Sekunden.</li>
+    <li class="en"><b>Don't panic:</b> <b>"No sources found"</b> shows up first. That's just an OpenWebUI status message. The chart follows after 20–30 seconds.</li>
+    <li class="de"><b>Prüfen:</b> Die Quellenzeile nennt „hochgeladene Datei …“. Vergleichen Sie zwei Werte mit Ihrer Tabelle.</li>
+    <li class="en"><b>Check:</b> the source line says "uploaded file …". Compare two values with your table.</li>
+  </ol>
+
+  <div class="shotrow">
+    <figure class="shot">
+  <img src="excel-upload_output.gif" alt="Der Auftrag im Chat, Modell Data-Visualizer ausgewählt">
+  <figcaption><span class="de">Der Auftrag im Chat, Modell „Data-Visualizer“ ausgewählt</span><span class="en">The request in the chat, model "Data-Visualizer" selected</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="callout warn de">
+    <p><b>⚠ Excel-Formeln:</b> Zellen mit Formeln kommen nur dann an, wenn die Datei <b>in Excel gespeichert</b> wurde. Eine Datei, die eine andere KI (z. B. GPT 6.1 Terra) mit Formeln erstellt hat, liefert leere Spalten – und der Data-Visualizer rechnet dann still selbst. <b>Abhilfe:</b> Datei in Excel öffnen, einmal <kbd>Strg</kbd>+<kbd>S</kbd>, dann hochladen.</p>
+  </div>
+  <div class="callout warn en">
+    <p><b>⚠ Excel formulas:</b> cells with formulas only arrive if the file was <b>saved in Excel</b>. A file another AI (e.g. GPT 6.1 Terra) wrote with formulas delivers empty columns, and the Data-Visualizer then quietly computes its own values. <b>Fix:</b> open the file in Excel, press <kbd>Ctrl</kbd>+<kbd>S</kbd> once, then upload.</p>
+  </div>
+  <div class="callout de">
+    <p><b>Dateien wandern nicht zwischen Chats.</b> Eine Excel-Datei, die Terra oder der KOSMOS File Creator in einem anderen Chat erzeugt hat, sieht der Data-Visualizer nicht. Erst herunterladen, dann im Data-Visualizer-Chat hochladen.</p>
+  </div>
+  <div class="callout en">
+    <p><b>Files don't travel between chats.</b> The Data-Visualizer can't see an Excel file that Terra or the KOSMOS File Creator made in another chat. Download it first, then upload it in the Data-Visualizer chat.</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="page" id="nachschaerfen">
+  <div class="page-head"><div class="rungbig">3</div><div>
+    <h1><span class="de">Nachschärfen und exportieren</span><span class="en">Refine and export</span></h1>
+    <p class="lead de">Nicht zufrieden? Einfach im selben Chat weiterschreiben. Der Data-Visualizer kennt die Daten noch.</p>
+    <p class="lead en">Not happy? Just keep writing in the same chat. The Data-Visualizer still has the data.</p>
+  </div></div>
+
+  <h2><span class="de">Zum Mitmachen</span><span class="en">Follow along</span></h2>
+  <p class="de">Bleiben Sie im Chat aus Kapitel 2 (mit der Testdatei <code>Testdaten_Umsatz_2022-2025_ohne_Punkt.xlsx</code>) und senden Sie diese eine Nachricht. Sie macht aus der Übersicht von vorhin ein Diagramm mit einer klaren Aussage.</p>
+  <p class="en">Stay in the chat from chapter 2 (with the test file <code>Testdaten_Umsatz_2022-2025_ohne_Punkt.xlsx</code>) and send this one message. It turns the overview from before into a chart with one clear message.</p>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Nachschärfen: filtern, sortieren, hervorheben, exportieren</span><span class="en">Refine: filter, sort, highlight, export</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Zeige nur das Jahr 2025 als horizontales Balkendiagramm, absteigend sortiert (größter Wert oben), ein Balken pro Produktlinie, mit den Werten an den Balken. Hebe Escape-Spiele farblich hervor. Exportiere zusätzlich die Daten als Excel.</pre>
+<pre class="en">Show only the year 2025 as a horizontal bar chart, sorted in descending order (largest value at the top), one bar per product line, with the values on the bars. Highlight Escape-Spiele in colour. Also export the data as Excel.</pre>
+  </div>
+
+  <div class="callout green de"><p><b>Prüfen:</b> Familienspiele stehen oben (10.716,4 Tsd. €), Sachbücher unten (3.426,8 Tsd. €); Escape-Spiele (6.050,1 Tsd. €) sind farbig hervorgehoben. Die Excel-Datei enthält genau die Werte des Diagramms.</p></div>
+  <div class="callout green en"><p><b>Check:</b> Familienspiele are at the top (10,716.4 thousand €), Sachbücher at the bottom (3,426.8 thousand €); Escape-Spiele (6,050.1 thousand €) are highlighted in colour. The Excel file holds exactly the chart's values.</p></div>
+
+  <div class="callout de"><p><b>Warum alles in einer Nachricht?</b> Jede Nachricht zeichnet das Diagramm neu. Was Sie nicht erneut nennen – Diagrammtyp, Sortierung, Hervorhebung –, kann beim nächsten Mal anders aussehen. Deshalb gehört alles Wichtige in jede Nachricht.</p></div>
+  <div class="callout en"><p><b>Why everything in one message?</b> Every message redraws the chart. Whatever you don't name again (chart type, sorting, highlighting) may look different next time. So put everything that matters into every message.</p></div>
+
+  <h2><span class="de">Weitere Nachfragen</span><span class="en">More follow-ups</span></h2>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th class="de">Sie schreiben …</th><th class="en">You write …</th><th class="de">… und bekommen</th><th class="en">… and get</th></tr></thead>
+    <tbody>
+      <tr><td class="de"><code>Nur 2025.</code></td><td class="en"><code>Only 2025.</code></td><td class="de">dasselbe Diagramm, gefiltert</td><td class="en">the same chart, filtered</td></tr>
+      <tr><td class="de"><code>Als Liniendiagramm.</code></td><td class="en"><code>As a line chart.</code></td><td class="de">anderer Diagrammtyp, gleiche Daten</td><td class="en">a different chart type, same data</td></tr>
+      <tr><td class="de"><code>Sortiere absteigend und zeige die Werte an den Balken.</code></td><td class="en"><code>Sort descending and show the values on the bars.</code></td><td class="de">sortiert, mit Beschriftung</td><td class="en">sorted, with labels</td></tr>
+      <tr><td class="de"><code>Hebe KOSMOS farblich hervor.</code></td><td class="en"><code>Highlight KOSMOS in colour.</code></td><td class="de">eine Kategorie betont</td><td class="en">one category highlighted</td></tr>
+      <tr><td class="de"><code>Exportiere die Daten als Excel.</code></td><td class="en"><code>Export the data as Excel.</code></td><td class="de">die Tabelle hinter dem Diagramm, zum Prüfen</td><td class="en">the table behind the chart, for checking</td></tr>    </tbody>
+  </table></div>
+
+  <h2><span class="de">Welches Format wofür?</span><span class="en">Which format for what?</span></h2>
+  <div class="cards">
+    <div class="card"><h3>PNG</h3><p class="de">Für PowerPoint, Teams, E-Mail. Kommt immer mit.</p><p class="en">For PowerPoint, Teams, e-mail. Always included.</p></div>
+    <div class="card"><h3>PDF</h3><p class="de">Gestochen scharf, für Druck und Berichte. Kommt immer mit.</p><p class="en">Crisp, for printing and reports. Always included.</p></div>
+    <div class="card"><h3>Excel</h3><p class="de">Die Zahlen hinter dem Diagramm – damit jeder nachprüfen kann. Auf Wunsch.</p><p class="en">The figures behind the chart, so anyone can check them. On request.</p></div>  </div>
+
+  <div class="callout warn de"><p><b>⚠ Links gelten 7 Tage</b> und öffnen sich für jeden, der sie hat – ohne Login. Wichtige Dateien deshalb herunterladen und im Teamordner ablegen. Bei vertraulichen Diagrammen die <b>Datei</b> verschicken, nicht den Link.</p></div>
+  <div class="callout warn en"><p><b>⚠ Links are valid for 7 days</b> and open for anyone who has them, without a login. So download important files and keep them in the team folder. For confidential charts, send the <b>file</b>, not the link.</p></div>
+
+    <figure class="shot">
+  <img src="refined_chart.png" alt="Der Auftrag im Chat, Modell Data-Visualizer ausgewählt">
+  <figcaption><span class="de">Der Auftrag im Chat, Modell „Data-Visualizer“ ausgewählt</span><span class="en">The request in the chat, model "Data-Visualizer" selected</span></figcaption>
+    </figure>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="page" id="ablauf">
+  <div class="page-head"><div class="rungbig">4</div><div>
+    <h1><span class="de">Der ganze Weg: Recherche → Tabelle → Diagramm</span><span class="en">The whole road: research → table → chart</span></h1>
+    <p class="lead de">Für wichtige Diagramme (Management, Präsentationen) lohnt sich ein sorgfältigerer Weg mit einer geprüften Tabelle in der Mitte.</p>
+    <p class="lead en">For important charts (management, presentations), a more careful road with a checked table in the middle pays off.</p>
+  </div></div>
+
+  <div class="flow">
+    <div class="step"><span class="num">1</span>
+      <strong class="de">Recherche</strong><strong class="en">Research</strong>
+      <p class="de">Quellen finden: statistische Ämter, Branchenverbände, Studien.</p><p class="en">Find sources: statistics offices, trade associations, studies.</p>
+      <span class="who"><span class="tag terra">GPT 6.1 Terra + Websuche</span></span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="num">2</span>
+      <strong class="de">Tabelle bauen</strong><strong class="en">Build the table</strong>
+      <p class="de">Zahlen mit Quelle je Zeile in eine Excel-Datei. Drei Werte stichprobenartig prüfen.</p><p class="en">Figures into an Excel file, with a source per row. Spot-check three values.</p>
+      <span class="who"><span class="tag terra">Terra + File Creator</span> <span class="de">oder Excel</span><span class="en">or Excel</span></span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="num">3</span>
+      <strong class="de">Diagramm</strong><strong class="en">Chart</strong>
+      <p class="de">Datei hochladen, Diagramm anfordern, nachschärfen, exportieren.</p><p class="en">Upload the file, request the chart, refine, export.</p>
+      <span class="who"><span class="tag dv">Data-Visualizer</span></span>
+    </div>
+  </div>
+
+  <h2><span class="de">Zwei Wege – wann welcher?</span><span class="en">Two roads: which one when?</span></h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th class="de">Schnellweg</th><th class="en">Fast path</th><th class="de">Sorgfältiger Weg</th><th class="en">Careful road</th></tr></thead>
+    <tbody>
+      <tr><th class="de">Wie</th><th class="en">How</th><td class="de">Ein Auftrag an den Data-Visualizer (Kapitel 1)</td><td class="en">One request to the Data-Visualizer (chapter 1)</td><td class="de">Terra recherchiert und baut die Tabelle, der Data-Visualizer zeichnet</td><td class="en">Terra researches and builds the table, the Data-Visualizer draws</td></tr>
+      <tr><th class="de">Dauer</th><th class="en">Time</th><td class="de">1 Minute</td><td class="en">1 minute</td><td class="de">10–15 Minuten</td><td class="en">10–15 minutes</td></tr>
+      <tr><th class="de">Gut für</th><th class="en">Good for</th><td class="de">Eine saubere, öffentliche Zahlenreihe; schnelle Überblicke</td><td class="en">One clean public series; quick overviews</td><td class="de">Zahlen aus mehreren Quellen oder aus PDFs; alles, was ins Management geht</td><td class="en">Figures from several sources or from PDFs; anything going to management</td></tr>
+      <tr><th class="de">Prüfbar</th><th class="en">Checkable</th><td class="de">Quelle im Diagramm, Excel-Export</td><td class="en">Source in the chart, Excel export</td><td class="de">Jede Zahl mit URL und Fundstelle im Blatt „Quellen“</td><td class="en">Every figure with URL and location on the "Sources" sheet</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout stop de">
+    <p><b>🔒 Vertrauliche Zahlen nie zu Terra.</b> GPT 6.1 Terra ist <span class="badge-open">⚠ nur teilweise geschlossen</span>. Terra bekommt nur <b>öffentliche</b> Daten. KOSMOS-eigene Zahlen (Umsätze, Umfragen, Nutzungsdaten) gehen direkt in einen Data-Visualizer-Chat <span class="badge-sec">🔒 geschlossen</span>. Summen und Auszählungen dazu machen Sie in Excel.</p>
+  </div>
+  <div class="callout stop en">
+    <p><b>🔒 Never give confidential figures to Terra.</b> GPT 6.1 Terra is <span class="badge-open">⚠ only partly closed</span>. Terra gets <b>public</b> data only. KOSMOS's own figures (sales, surveys, usage data) go straight into a Data-Visualizer chat <span class="badge-sec">🔒 closed</span>. Do the totals and counts for them in Excel.</p>
+  </div>
+
+  <h2><span class="de">Beispiel: der deutsche Spielemarkt</span><span class="en">Example: the German games market</span></h2>
+  <ol class="steps">
+    <li class="de"><b>Recherche</b> (Terra, Websuche an): Vorlage <code>/datenrecherche</code> mit Thema „Umsatz des deutschen Marktes für Brett-, Karten- und Gesellschaftsspiele“, 2019–2025. <b>Prüfen:</b> Primärquellen (Spieleverlage e.V., Circana), je Jahr eine URL.</li>
+    <li class="en"><b>Research</b> (Terra, web search on): template <code>/datenrecherche</code> with the topic "revenue of the German board, card and party games market", 2019–2025. <b>Check:</b> primary sources (Spieleverlage e.V., Circana), one URL per year.</li>
+    <li class="de"><b>Tabelle bauen</b> (gleicher Chat, Code-Interpreter und File Creator an): Vorlage <code>/tabelle-bauen</code>. Datei herunterladen, in Excel öffnen, einmal speichern, drei Werte gegen die Quellen prüfen.</li>
+    <li class="en"><b>Build the table</b> (same chat, code interpreter and File Creator on): template <code>/tabelle-bauen</code>. Download the file, open it in Excel, save once, check three values against the sources.</li>
+    <li class="de"><b>Diagramm</b>: Neuer Chat mit dem Data-Visualizer, Datei hochladen, Vorlage <code>/diagramm</code>. Danach: Wachstum je Segment, Index 2019 = 100.</li>
+    <li class="en"><b>Chart</b>: new chat with the Data-Visualizer, upload the file, template <code>/diagramm</code>. Then: growth per segment, index 2019 = 100.</li>
+    <li class="de"><b>Gegenprobe</b> (optional): denselben Gesamtumsatz über den Schnellweg holen und mit <code>/gegenprobe</code> vergleichen. Stimmen beide überein, sind die Zahlen belastbar.</li>
+    <li class="en"><b>Cross-check</b> (optional): get the same total via the fast path and compare with <code>/gegenprobe</code>. If both agree, the figures hold up.</li>
+  </ol>
+  <p class="de">Alle Vorlagen finden Sie in <a href="#vorlagen">Kapitel 6</a>.</p>
+  <p class="en">All templates are in <a href="#vorlagen">chapter 6</a>.</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="page" id="regeln">
+  <div class="page-head"><div class="rungbig">5</div><div>
+    <h1><span class="de">Die Regeln</span><span class="en">The rules</span></h1>
+    <p class="lead de">Fünf Regeln, damit jedes Diagramm, das Sie zeigen, auch hält.</p>
+    <p class="lead en">Five rules so that every chart you show holds up.</p>
+  </div></div>
+
+  <div class="cards">
+    <div class="card"><h3 class="de">1 · Die Quellenzeile lesen</h3><h3 class="en">1 · Read the source line</h3>
+      <p class="de">Unter jedem Titel steht, woher die Zahlen kommen. Keine Quelle oder eine unbekannte Website? Dann gehört das Diagramm nicht in eine Präsentation.</p>
+      <p class="en">Under every title it says where the figures come from. No source, or an unknown website? Then the chart doesn't go into a presentation.</p></div>
+    <div class="card"><h3 class="de">2 · „Modellwissen“ = Entwurf</h3><h3 class="en">2 · "Model knowledge" = draft</h3>
+      <p class="de">Steht dort <b>„Modellwissen (nicht geprüft)“</b>, hat die KI die Zahlen aus dem Gedächtnis. Gut zum Nachdenken, nie für Folien.</p>
+      <p class="en">If it says <b>"Modellwissen (nicht geprüft)"</b> (model knowledge, unchecked), the AI took the figures from memory. Fine for brainstorming, never for slides.</p></div>
+    <div class="card"><h3 class="de">3 · Zwei Werte prüfen</h3><h3 class="en">3 · Check two values</h3>
+      <p class="de">Vor dem Teilen zwei Werte gegen die Quelle oder Ihre Datei halten. Das dauert eine Minute.</p>
+      <p class="en">Before sharing, hold two values against the source or your file. It takes a minute.</p></div>
+    <div class="card"><h3 class="de">4 · Vertrauliches nur hier</h3><h3 class="en">4 · Confidential data only here</h3>
+      <p class="de">Interne Zahlen nur in den <span class="badge-sec">🔒 Data-Visualizer</span>. Vorher Namen, E-Mails und Freitexte entfernen; Gruppen mit weniger als 5 Personen zusammenfassen.</p>
+      <p class="en">Internal figures only into the <span class="badge-sec">🔒 Data-Visualizer</span>. Remove names, e-mails and free text first; merge groups of fewer than 5 people.</p></div>
+    <div class="card"><h3 class="de">5 · Dateien sichern, Links nicht teilen</h3><h3 class="en">5 · Keep files, don't share links</h3>
+      <p class="de">Links laufen nach 7 Tagen ab und öffnen ohne Login. PNG, PDF und Excel im Teamordner ablegen.</p>
+      <p class="en">Links expire after 7 days and open without a login. Keep PNG, PDF and Excel in the team folder.</p></div>
+  </div>
+
+  <h3 class="de">Selbst ausprobieren: Modellwissen vs. Quelle</h3>
+  <h3 class="en">Try it yourself: model knowledge vs. source</h3>
+  <p class="de">Schreiben Sie im KIM-Chat aus Kapitel 1:</p>
+  <p class="en">In the KIM chat from chapter 1, write:</p>
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Lehrmoment: ohne Recherche</span><span class="en">Teaching moment: no research</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Zeichne dieselbe Grafik nur aus deinem eigenen Wissen, ohne Recherche.</pre>
+<pre class="en">Draw the same chart from your own knowledge only, without research.</pre>
+  </div>
+  <p class="de">Vergleichen Sie das neue Diagramm mit dem aus Kapitel 1. Die Zahlen sehen gleich aus – der Unterschied steht nur in der Quellenzeile: Statt „mpfs.de“ steht dort jetzt „Modellwissen (nicht geprüft)“. Die Zahlen können stimmen, aber niemand hat sie gegen eine Quelle geprüft. Genau deshalb kommen nur Diagramme mit echter Quelle in Folien – und deshalb lohnt sich der Blick auf die Quellenzeile bei jedem Diagramm.</p>
+  <p class="en">Compare the new chart with the one from chapter 1. The figures look the same; the difference is only in the source line: instead of "mpfs.de" it now says "Modellwissen (nicht geprüft)" (model knowledge, unverified). The figures may be right, but nobody has checked them against a source. That's exactly why only charts with a real source go into slides, and why it pays to read the source line of every chart.</p>
+  <figure class="shot">
+  <img src="modellwissen-vs-quelle_de.png" alt="Dieselbe Grafik aus Modellwissen, Quellenzeile Modellwissen (nicht geprüft)">
+  <figcaption><span class="de">Dieselbe Grafik aus Modellwissen – erkennbar nur an der Quellenzeile „Modellwissen (nicht geprüft)“</span><span class="en">The same chart from model knowledge, recognisable only by the source line "Modellwissen (nicht geprüft)"</span></figcaption>
+    </figure>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="page" id="vorlagen">
+  <div class="page-head"><div class="rungbig">6</div><div>
+    <h1><span class="de">Vorlagen zum Kopieren</span><span class="en">Templates to copy</span></h1>
+    <p class="lead de">Einmal als Prompt-Vorlage anlegen, danach reicht <code>/diagramm</code> im Chat – und ein Formular fragt die Felder ab.</p>
+    <p class="lead en">Set them up once as a prompt template; after that, <code>/diagramm</code> in the chat is enough, and a form asks for the fields.</p>
+  </div></div>
+
+  <h2><span class="de">So legen Sie eine Vorlage an</span><span class="en">How to set up a template</span></h2>
+  <ol class="steps">
+    <li class="de">Seitenleiste → <b>Arbeitsbereich</b> → <b>Prompts</b> → <b>+</b>.</li>
+    <li class="en">Sidebar → <b>Workspace</b> → <b>Prompts</b> → <b>+</b>.</li>
+    <li class="de"><b>Titel</b> und <b>Befehl</b> eintragen (z. B. <code>diagramm</code>), den Vorlagentext unten kopieren und einfügen, speichern.</li>
+    <li class="en">Enter a <b>title</b> and a <b>command</b> (e.g. <code>diagramm</code>), copy and paste the template text below, save.</li>
+    <li class="de">Im Chat <code>/diagramm</code> tippen und auswählen. Jedes <span class="ph">{{feld}}</span> wird zu einem Eingabefeld. Nicht benötigte Felder: „keine“ eintragen.</li>
+    <li class="en">Type <code>/diagramm</code> in the chat and pick it. Every <span class="ph">{{field}}</span> becomes an input field. For fields you don't need, enter "none".</li>
+  </ol>
+  <div class="callout de"><p><b>Wichtig:</b> Vorlagen funktionieren mit dem Data-Visualizer, weil sie zu Ihrer Nachricht werden. Skills, System-Prompts oder eigene Assistenten <b>auf Basis des Data-Visualizers</b> wirken dagegen nicht – er nutzt immer seine eigenen Anweisungen.</p></div>
+  <div class="callout en"><p><b>Important:</b> templates work with the Data-Visualizer because they become your message. Skills, system prompts or custom assistants <b>built on the Data-Visualizer</b> have no effect: it always uses its own instructions.</p></div>
+
+  <h2><span class="de">Für den Data-Visualizer</span><span class="en">For the Data-Visualizer</span></h2>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/schnell-diagramm<span class="cb-where de">· Schnellweg, ohne Datei</span><span class="cb-where en">· fast path, no file</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Recherchiere <span class="ph">{{thema}}</span> im Web, nimm die Zahlen direkt aus den Quellen und erstelle daraus ein <span class="ph">{{diagrammtyp}}</span>. Umfang: <span class="ph">{{anzahl}}</span>. Zeitraum: <span class="ph">{{zeitraum}}</span>. Nenne im Text das Erhebungsjahr und die Quelle. Export: <span class="ph">{{export}}</span>.</pre>
+<pre class="en">Research <span class="ph">{{topic}}</span> on the web, take the figures directly from the sources and turn them into a <span class="ph">{{chart_type}}</span>. Scope: <span class="ph">{{count}}</span>. Period: <span class="ph">{{period}}</span>. State the survey year and the source in the text. Export: <span class="ph">{{export}}</span>.</pre>
+  </div>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/diagramm<span class="cb-where de">· aus hochgeladener Datei</span><span class="cb-where en">· from an uploaded file</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="en">Create a chart from the data in this chat.
+Question: <span class="ph">{{question}}</span>
+Chart type: <span class="ph">{{chart_type}}</span>
+Categories: <span class="ph">{{categories}}</span>
+Period: <span class="ph">{{period}}</span>
+Highlight: <span class="ph">{{highlight}}</span>
+Export: <span class="ph">{{export}}</span>
+Use only the values from the data, without conversion. Years are categories, not numbers. If values are missing in a column, say so instead of calculating them yourself.</pre>
+<pre class="de">Erstelle aus den Daten in diesem Chat ein Diagramm.
+Frage: <span class="ph">{{frage}}</span>
+Diagrammtyp: <span class="ph">{{diagrammtyp}}</span>
+Kategorien: <span class="ph">{{kategorien}}</span>
+Zeitraum: <span class="ph">{{zeitraum}}</span>
+Hervorheben: <span class="ph">{{hervorheben}}</span>
+Export: <span class="ph">{{export}}</span>
+Nutze nur die Werte aus den Daten, ohne Umrechnung. Jahre sind Kategorien, keine Zahlen. Fehlen Werte in einer Spalte, sag es, statt sie selbst zu berechnen.</pre>
+  </div>
+
+  <details class="more">
+    <summary><span class="de">Beispiel: so füllen Sie /diagramm aus</span><span class="en">Example: how to fill in /diagramm</span></summary>
+    <div><div class="codebox" data-copy>
+      <div class="codebox-bar"><span class="cb-title"><span class="de">Ausgefüllt</span><span class="en">Filled in</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">frage: Wie hat sich der Gesamtumsatz des deutschen Spielemarkts entwickelt?
+diagrammtyp: Liniendiagramm
+kategorien: nur Gesamtmarkt
+zeitraum: 2019–2025
+hervorheben: den Corona-Effekt 2020/2021
+export: PNG, PDF</pre>
+<pre class="en">question: How has total revenue of the German games market developed?
+chart_type: line chart
+categories: total market only
+period: 2019–2025
+highlight: the COVID effect in 2020/2021
+export: PNG, PDF</pre>
+    </div></div>
+  </details>
+
+  <h2><span class="de">Für GPT 6.1 Terra (nur öffentliche Daten)</span><span class="en">For GPT 6.1 Terra (public data only)</span></h2>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/datenrecherche<span class="cb-where de">· Websuche an</span><span class="cb-where en">· web search on</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="en">Research reliable figures on <span class="ph">{{topic}}</span> for <span class="ph">{{region}}</span> in the period <span class="ph">{{period}}</span>. Figures wanted: <span class="ph">{{metrics}}</span>.
+Rules:
+- Prefer primary sources: statistics offices, trade associations, original press releases from market researchers. Use secondary sources only if they name the primary source.
+- Take figures verbatim from the source. Do not estimate, interpolate or convert anything.
+- For every figure, give: value, unit, reference year, publisher, publication date, URL, location (page, table or paragraph).
+- Record definition changes, revised prior-year values and missing years under "Gaps and notes".
+Output: table Year | Metric | Segment | Value | Unit | Source (URL) | Location, followed by the list "Gaps and notes".</pre>
+<pre class="de">Recherchiere belastbare Zahlen zu <span class="ph">{{thema}}</span> für <span class="ph">{{region}}</span> im Zeitraum <span class="ph">{{zeitraum}}</span>. Gesuchte Kennzahlen: <span class="ph">{{kennzahlen}}</span>.
+Regeln:
+- Bevorzuge Primärquellen: statistische Ämter, Branchenverbände, Original-Pressemitteilungen von Marktforschern. Sekundärquellen nur, wenn sie die Primärquelle nennen.
+- Übernimm Zahlen wörtlich aus der Quelle. Schätze, interpoliere oder rechne nichts um.
+- Gib für jede Zahl an: Wert, Einheit, Bezugsjahr, Herausgeber, Veröffentlichungsdatum, URL, Fundstelle (Seite, Tabelle oder Absatz).
+- Notiere Definitionswechsel, revidierte Vorjahreswerte und fehlende Jahre unter „Lücken und Hinweise“.
+Ausgabe: Tabelle Jahr | Kennzahl | Segment | Wert | Einheit | Quelle (URL) | Fundstelle, danach die Liste „Lücken und Hinweise“.</pre>
+  </div>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/tabelle-bauen<span class="cb-where de">· Code-Interpreter und File Creator an</span><span class="cb-where en">· code interpreter and File Creator on</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="en">Create the Excel file <span class="ph">{{file_name}}</span> from <span class="ph">{{content}}</span>.
+Sheets:
+1. "Data": long format, one row per value: Year | Segment | Metric | Value | Unit | Source ID.
+2. "Analysis": <span class="ph">{{extra_columns}}</span>, as numbers (rounded to 2 decimal places), not as Excel formulas; plus a column "Calculation" that shows the formula as text (e.g. =D3/D2-1).
+3. "Sources": Source ID | Publisher | Title | Date | URL | Location | Retrieved on.
+4. "Notes": definitions, units, breaks in the series, missing values.
+No merged cells, no blank rows in tables. Return the file for download and say in three sentences what it contains and what is missing.</pre>
+<pre class="de">Erstelle die Excel-Datei <span class="ph">{{dateiname}}</span> aus <span class="ph">{{inhalt}}</span>.
+Blätter:
+1. „Daten“: Langformat, eine Zeile pro Wert: Jahr | Segment | Kennzahl | Wert | Einheit | Quellen-ID.
+2. „Auswertung“: <span class="ph">{{zusatzspalten}}</span>, als Zahlen (gerundet auf 2 Nachkommastellen), nicht als Excel-Formeln; dazu eine Spalte „Berechnung“, die die Rechenformel als Text zeigt (z. B. =D3/D2-1).
+3. „Quellen“: Quellen-ID | Herausgeber | Titel | Datum | URL | Fundstelle | Abrufdatum.
+4. „Hinweise“: Definitionen, Einheiten, Brüche in der Reihe, fehlende Werte.
+Deutsche Zahlenformate, keine verbundenen Zellen, keine Leerzeilen in Tabellen. Gib die Datei zum Download zurück und sage in drei Sätzen, was sie enthält und was fehlt.</pre>
+  </div>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/pdf-zahlen<span class="cb-where de">· PDF hochgeladen, Code-Interpreter an</span><span class="cb-where en">· PDF uploaded, code interpreter on</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="en">Read <span class="ph">{{document}}</span> and copy every figure on <span class="ph">{{metrics}}</span> into a table: Year | Metric | Segment | Value | Unit | Page or paragraph | Verbatim sentence from the source.
+Only take figures that appear in the text or in a text table. List values that are only visible in a graphic under "not taken". No estimates. At the end, name the publisher, date and URL of the document: <span class="ph">{{url}}</span>.</pre>
+<pre class="de">Lies <span class="ph">{{dokument}}</span> und übertrage alle Zahlen zu <span class="ph">{{kennzahlen}}</span> in eine Tabelle: Jahr | Kennzahl | Segment | Wert | Einheit | Seite oder Absatz | wörtlicher Satz aus der Quelle.
+Übernimm nur Zahlen, die im Text oder in einer Texttabelle stehen. Werte, die nur in einer Grafik zu sehen sind, listest du unter „nicht übernommen“. Keine Schätzungen. Nenne am Ende Herausgeber, Datum und URL des Dokuments: <span class="ph">{{url}}</span>.</pre>
+  </div>
+
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title">/gegenprobe<span class="cb-where de">· beide Excel-Dateien hochgeladen</span><span class="cb-where en">· both Excel files uploaded</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="en">Compare the uploaded Excel files <span class="ph">{{file_a}}</span> and <span class="ph">{{file_b}}</span> for the metric <span class="ph">{{metric}}</span>.
+Table: Year | Value A | Value B | Absolute difference | Difference % | Source A | Source B. Flag differences above <span class="ph">{{tolerance}}</span> %.
+For each difference, name the likely reason: unit, definition, publication date or a different source. Do not decide yourself which value is right; list the open points.</pre>
+<pre class="de">Vergleiche die hochgeladenen Excel-Dateien <span class="ph">{{datei_a}}</span> und <span class="ph">{{datei_b}}</span> für die Kennzahl <span class="ph">{{kennzahl}}</span>.
+Tabelle: Jahr | Wert A | Wert B | Differenz absolut | Differenz % | Quelle A | Quelle B. Markiere Abweichungen über <span class="ph">{{toleranz}}</span> %.
+Nenne bei jeder Abweichung den wahrscheinlichen Grund: Einheit, Definition, Veröffentlichungsstand oder andere Quelle. Entscheide nicht selbst, welcher Wert stimmt; liste die offenen Punkte.</pre>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="page" id="tipps">
+  <div class="page-head"><div class="rungbig">7</div><div>
+    <h1><span class="de">Tipps und bekannte Eigenheiten</span><span class="en">Tips and known quirks</span></h1>
+    <p class="lead de">Was Ihnen begegnen kann – und was Sie dann tun.</p>
+    <p class="lead en">What you may run into, and what to do then.</p>
+  </div></div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th class="de">Sie sehen …</th><th class="en">You see …</th><th class="de">Was tun</th><th class="en">What to do</th></tr></thead>
+    <tbody>
+      <tr><td class="de">„No sources found“ nach dem Hochladen</td><td class="en">"No sources found" after uploading</td>
+          <td class="de">Nichts. 20–30 Sekunden warten, das Diagramm kommt.</td><td class="en">Nothing. Wait 20–30 seconds, the chart is coming.</td></tr>
+      <tr><td class="de">Jahre doppelt an der Achse („2019 2019 2020“) oder ein Jahr zu viel</td><td class="en">Years doubled on the axis ("2019 2019 2020") or one year too many</td>
+          <td class="de">Nachschreiben: „Jahre als Kategorien, keine Zahlen.“</td><td class="en">Follow up: "Years as categories, not numbers."</td></tr>
+      <tr><td class="de">Eine Linie läuft durch ein Jahr, für das es keine Daten gibt</td><td class="en">A line runs through a year that has no data</td>
+          <td class="de">Nachschreiben: „Als gruppierte Balken je Jahr.“</td><td class="en">Follow up: "As grouped bars per year."</td></tr>
+      <tr><td class="de">Sie wollten eine Torte, bekommen Balken</td><td class="en">You asked for a pie, got bars</td>
+          <td class="de">Gewollt: Ab 6 Teilen werden Torten zu sortierten Balken – besser lesbar.</td><td class="en">By design: from 6 slices on, pies become sorted bars, which are easier to read.</td></tr>
+      <tr><td class="de">Nur 3 Einträge statt „alle Top“</td><td class="en">Only 3 entries instead of "the top ones"</td>
+          <td class="de">Anzahl nennen: „Top 10“.</td><td class="en">Name the number: "top 10".</td></tr>
+      <tr><td class="de">Meldung „Daten zu groß“</td><td class="en">Message "data too large"</td>
+          <td class="de">Vorher in Excel zusammenfassen (z. B. Monat statt Tag). Grenze: ca. 512 KB Text, max. 1.000 Datenpunkte pro Diagramm.</td><td class="en">Summarise in Excel first (e.g. month instead of day). Limit: about 512 KB of text, up to 1,000 data points per chart.</td></tr>
+      <tr><td class="de">Werte stimmen nicht mit Ihrer Excel-Datei überein</td><td class="en">Values don't match your Excel file</td>
+          <td class="de">Formelzellen? Datei in Excel öffnen, speichern, neu hochladen. Test: einen Wert auf 999 setzen – zeigt das Diagramm 999, liest es Ihre Werte.</td><td class="en">Formula cells? Open the file in Excel, save, upload again. Test: set one value to 999. If the chart shows 999, it's reading your values.</td></tr>
+      <tr><td class="de">Die Balken sind nicht sortiert, obwohl Sie es verlangt haben</td><td class="en">The bars aren't sorted, although you asked for it</td>
+          <td class="de">Enthält ein Spaltenname einen Punkt (z. B. „Umsatz (Tsd. €)“)? Dann wird die Sortierung ignoriert. Spalte in Excel umbenennen, z. B. „Umsatz (Tsd EUR)“, speichern und neu hochladen.</td><td class="en">Does a column name contain a dot (e.g. "Umsatz (Tsd. €)")? Then the sorting is ignored. Rename the column in Excel, e.g. "Umsatz (Tsd EUR)", save and upload again.</td></tr>
+      <tr><td class="de">„Ich sehe die Datei nicht“</td><td class="en">"I can't see the file"</td>
+          <td class="de">Die Datei stammt aus einem anderen Chat. Herunterladen und hier hochladen.</td><td class="en">The file comes from another chat. Download it and upload it here.</td></tr>
+      <tr><td class="de">Upload einer .xls- oder .ods-Datei klappt nicht</td><td class="en">Uploading an .xls or .ods file fails</td>
+          <td class="de">In Excel als .xlsx speichern.</td><td class="en">Save it as .xlsx in Excel.</td></tr>
+      <tr><td class="de">Sie wollen eine Landkarte</td><td class="en">You want a map</td>
+          <td class="de">Gibt es nicht. Regionen als sortierte Balken anfordern.</td><td class="en">Not available. Ask for regions as sorted bars.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout green de"><p><b>Ein Diagramm pro Nachricht.</b> Mehrere Diagramme? Nacheinander im selben Chat anfordern – die Daten bleiben erhalten.</p></div>
+  <div class="callout green en"><p><b>One chart per message.</b> Need several? Ask for them one after another in the same chat; the data stays available.</p></div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="page" id="ideen">
+  <div class="page-head"><div class="rungbig">8</div><div>
+    <h1><span class="de">Ideen für Ihre Abteilung</span><span class="en">Ideas for your department</span></h1>
+    <p class="lead de">Wo der Data-Visualizer bei KOSMOS helfen kann. Suchen Sie sich eine Frage aus und probieren Sie sie aus.</p>
+    <p class="lead en">Where the Data-Visualizer can help at KOSMOS. Pick a question and try it.</p>
+  </div></div>
+
+  <div class="cards">
+    <div class="card"><h3 class="de">Programmplanung &amp; Redaktion</h3><h3 class="en">Programme planning &amp; editorial</h3>
+      <ul class="de"><li>Buchmarkt nach Warengruppen</li><li>Mediennutzung von Kindern (KIM-Studie)</li><li>Wie groß sind unsere Zielgruppen?</li><li>Lizenzen und Übersetzungen</li></ul>
+      <ul class="en"><li>Book market by product group</li><li>Children's media use (KIM study)</li><li>How big are our target groups?</li><li>Licensing and translations</li></ul></div>
+    <div class="card"><h3 class="de">Spiele</h3><h3 class="en">Games</h3>
+      <ul class="de"><li>Markt für Brett- und Kartenspiele</li><li>Escape-Room-Genre und EXIT-Lebenszyklus</li></ul>
+      <ul class="en"><li>Board and card game market</li><li>Escape-room genre and the EXIT life cycle</li></ul></div>
+    <div class="card"><h3 class="de">Experimentierkästen &amp; Lernen</h3><h3 class="en">Kits &amp; learning</h3>
+      <ul class="de"><li>MINT-Interesse und Experimentierkästen</li><li>Schul- und Bildungsmarkt</li></ul>
+      <ul class="en"><li>STEM interest and experiment kits</li><li>School and education market</li></ul></div>
+    <div class="card"><h3 class="de">Digitale Produkte</h3><h3 class="en">Digital products</h3>
+      <ul class="de"><li>Markt für digitale Spiele</li><li>Entwicklung unserer Apps (z. B. CATAN Universe, EXIT-Apps)</li></ul>
+      <ul class="en"><li>Digital games market</li><li>Performance of our apps (e.g. CATAN Universe, EXIT apps)</li></ul></div>
+    <div class="card"><h3 class="de">Vertrieb &amp; E-Commerce</h3><h3 class="en">Sales &amp; e-commerce</h3>
+      <ul class="de"><li>Eigene Verkaufszahlen je Programm 🔒</li><li>Handelskanäle und Onlinehandel</li><li>Preise, Inflation, Papierkosten</li></ul>
+      <ul class="en"><li>Own sales by programme 🔒</li><li>Retail channels and e-commerce</li><li>Prices, inflation, paper costs</li></ul></div>
+    <div class="card"><h3 class="de">Marketing &amp; Events</h3><h3 class="en">Marketing &amp; events</h3>
+      <ul class="de"><li>Kampagnen- und Social-Media-Ergebnisse 🔒</li><li>Messen und Veranstaltungen</li></ul>
+      <ul class="en"><li>Campaign and social media results 🔒</li><li>Trade fairs and events</li></ul></div>
+    <div class="card"><h3 class="de">Controlling &amp; Herstellung</h3><h3 class="en">Controlling &amp; production</h3>
+      <ul class="de"><li>Papier- und Herstellungskosten im Zeitverlauf</li></ul>
+      <ul class="en"><li>Paper and production costs over time</li></ul></div>
+    <div class="card"><h3 class="de">IT, KI-Team &amp; HR</h3><h3 class="en">IT, AI team &amp; HR</h3>
+      <ul class="de"><li>KI-Nutzung in Unternehmen (Destatis, Eurostat)</li><li>Ergebnisse der KOSMOS-KI-Umfrage 🔒</li></ul>
+      <ul class="en"><li>AI use in companies (Destatis, Eurostat)</li><li>KOSMOS-KI survey results 🔒</li></ul></div>
+  </div>
+  <p class="de" style="font-size:14px;color:var(--muted)">🔒 = interne Zahlen: nur im Data-Visualizer, Datei vorher bereinigen.</p>
+  <p class="en" style="font-size:14px;color:var(--muted)">🔒 = internal figures: only in the Data-Visualizer, clean the file first.</p>
+
+  <h2><span class="de">Zum Ausprobieren</span><span class="en">To try out</span></h2>
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Öffentliche Daten, sofort testbar</span><span class="en">Public data, ready to test</span><span class="tag dv">Data-Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Wie viel Prozent der Unternehmen in Deutschland nutzen KI, nach Unternehmensgröße, laut Destatis oder Eurostat? Balkendiagramm, neuestes Jahr, Quelle im Text nennen.</pre>
+<pre class="en">What percentage of companies in Germany use AI, by company size, according to Destatis or Eurostat? Bar chart, latest year, name the source in the text.</pre>
+  </div>
+
+  <footer class="foot">
+    <p class="de">Stand: 2. Dezember 2026 · Entwurf · Fragen und Ideen an das KI-Team.</p>
+    <p class="en">As of 2 December 2026 · Draft · Questions and ideas to the AI team.</p>
+  </footer>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var LABELS = { de: { copy: 'Kopieren', ok: '✓ Kopiert' }, en: { copy: 'Copy', ok: '✓ Copied' } };
+
+  function setLang(l) {
+    root.lang = l;
+    document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === l); });
+    document.querySelectorAll('.copy').forEach(function (b) { if (!b.classList.contains('ok')) b.textContent = LABELS[l].copy; });
+    try { localStorage.setItem('dv-tutorial-lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
+  var saved = null;
+  try { saved = localStorage.getItem('dv-tutorial-lang'); } catch (e) {}
+  setLang(saved === 'en' ? 'en' : 'de');
+
+  // copy buttons: copy the plain text of the <pre>, braces included
+  document.querySelectorAll('[data-copy]').forEach(function (box) {
+    var btn = box.querySelector('.copy');
+    btn.addEventListener('click', function () {
+      // copy the prompt in the language currently shown
+      var pre = box.querySelector('pre.' + root.lang) || box.querySelector('pre');
+      var text = pre.textContent;
+      var done = function () {
+        btn.classList.add('ok'); btn.textContent = LABELS[root.lang].ok;
+        setTimeout(function () { btn.classList.remove('ok'); btn.textContent = LABELS[root.lang].copy; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // mobile navigation
+  var sb = document.getElementById('sidebar'), tg = document.getElementById('navtoggle');
+  tg.addEventListener('click', function () { var o = sb.classList.toggle('open'); tg.setAttribute('aria-expanded', o); });
+  sb.addEventListener('click', function (e) { if (e.target.closest('a')) { sb.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); } });
+
+  // highlight the current chapter in the sidebar
+  var links = {};
+  sb.querySelectorAll('a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', k === en.target.id); });
+        }
+      });
+    }, { rootMargin: '-70px 0px -65% 0px' });
+    document.querySelectorAll('section.page').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
