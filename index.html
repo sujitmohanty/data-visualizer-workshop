@@ -21,7 +21,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
 a { color: var(--blue); text-underline-offset: 2px; }
 
 /* language switch: hide the other language */
@@ -50,7 +50,7 @@ html[lang="de"] .en, html[lang="en"] .de { display: none !important; }
 .rung { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--blue-soft); color: var(--blue); }
 .sidebar a.on .rung { background: rgba(255,255,255,.2); color: #fff; }
 
-main { padding: 28px 40px 80px; max-width: 1060px; width: 100%; min-width: 0; }
+main { padding: 28px 40px 80px; max-width: 1060px; width: 100%; min-width: 0; margin: 0 auto; }
 section.page { padding-bottom: 26px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
 section.page:last-child { border-bottom: 0; }
 .page-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
@@ -93,10 +93,11 @@ kbd { font: 600 12px var(--mono); background: var(--panel); border: 1px solid va
 .badge-sec, .badge-open { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
 .badge-sec { background: var(--teal-soft); color: var(--teal); border: 1px solid #99d8cf; }
 .badge-open { background: var(--amber-soft); color: var(--amber); border: 1px solid #f5cb78; }
-.callout { border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; background: var(--blue-soft); border: 1px solid #d1e2f6; }
-.callout.green { background: var(--green-soft); border-color: #bce6c4; }
-.callout.warn { background: #fff8eb; border-color: #f3d098; }
-.callout.stop { background: var(--rose-soft); border-color: #f5b5b5; }
+/* callouts styled as admonitions: tinted box + strong left accent (note / tip / warning / danger) */
+.callout { border-radius: var(--radius-sm); padding: 14px 16px; margin: 16px 0; background: var(--blue-soft); border: 1px solid #d1e2f6; border-left: 4px solid var(--blue); }
+.callout.green { background: var(--green-soft); border-color: #bce6c4; border-left-color: var(--green-dark); }
+.callout.warn { background: #fff8eb; border-color: #f3d098; border-left-color: #d97706; }
+.callout.stop { background: var(--rose-soft); border-color: #f5b5b5; border-left-color: var(--rose); }
 .callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
 .callout ul { padding-left: 20px; }
 
@@ -141,6 +142,47 @@ details.more > div { padding: 0 14px 12px; }
 
 footer.foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
 
+/* ---- documentation-site conventions (Docusaurus / VitePress style) ---- */
+/* skip link + visible keyboard focus */
+.skip { position: absolute; left: -9999px; top: 10px; z-index: 50; background: #fff; color: var(--blue); padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 700; box-shadow: var(--shadow-md); }
+.skip:focus { left: 12px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.topbar :focus-visible { outline-color: #fff; }
+main:focus { outline: none; }
+
+/* reading progress, drawn over the green line under the top bar */
+.progress { position: absolute; left: 0; bottom: -3px; height: 3px; width: 0; background: var(--green-dark); }
+
+/* chapter label above each title + hover anchor links on headings */
+.page-head .kicker { margin-bottom: 2px; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; font-weight: 400; opacity: 0; transition: opacity .15s; }
+h1:hover .anchor, h2:hover .anchor, .anchor:focus { opacity: 1; }
+
+/* zebra rows in tables */
+tbody tr:nth-child(even) td { background: var(--blue-tint); }
+
+/* previous / next chapter */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 30px 0 0; }
+.pager a { display: block; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; text-decoration: none; color: var(--blue-deep); font-weight: 700; background: #fff; box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s; }
+.pager a:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+.pager small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.pager .next { grid-column: 2; text-align: right; }
+
+/* click a screenshot to enlarge it */
+figure.shot img { cursor: zoom-in; }
+.lightbox { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 24px; background: rgba(0,20,45,.84); cursor: zoom-out; }
+.lightbox.open { display: grid; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: var(--radius-sm); background: #fff; box-shadow: var(--shadow-md); }
+.zoomhint { font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+/* back to top */
+.totop { position: fixed; right: 20px; bottom: 20px; z-index: 20; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--blue); font-size: 19px; font-weight: 800; box-shadow: var(--shadow-md); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.totop.show { opacity: 1; pointer-events: auto; }
+.totop:hover { border-color: var(--blue); }
+
+/* dimmed background behind the mobile menu */
+.scrim { display: none; }
+
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
   .navtoggle { display: block; }
@@ -152,17 +194,27 @@ footer.foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
   .flow .arrow { transform: rotate(90deg); }
   .page-head h1 { font-size: 23px; }
   .brand-text span { display: none; }
+  .scrim.open { display: block; position: fixed; inset: 60px 0 0 0; z-index: 24; background: rgba(0,20,45,.35); }
+  .pager { grid-template-columns: 1fr; }
+  .pager .next { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
 }
 @media print {
-  .topbar, .sidebar, .copy { display: none !important; }
+  .topbar, .sidebar, .copy, .pager, .totop, .lightbox, .scrim, .anchor, .skip, .zoomhint { display: none !important; }
+  tbody tr:nth-child(even) td { background: none; }
   .layout { display: block; }
   .codebox pre { max-height: none; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#main"><span class="de">Zum Inhalt springen</span><span class="en">Skip to content</span></a>
 
 <header class="topbar">
+  <div class="progress" id="progress" aria-hidden="true"></div>
   <button class="navtoggle" id="navtoggle" type="button" aria-label="Navigation" aria-expanded="false">☰</button>
   <a class="brand" href="#start">
     <span class="brand-mark">KOSMOS</span>
@@ -190,7 +242,9 @@ footer.foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
   <a href="#ideen"><span class="rung">8</span><span class="de">Ideen je Abteilung</span><span class="en">Ideas by department</span></a>
 </nav>
 
-<main id="main">
+<div class="scrim" id="scrim"></div>
+
+<main id="main" tabindex="-1">
 
 <!-- ============ 0 ============ -->
 <section class="page" id="start">
@@ -763,17 +817,77 @@ Nenne bei jeder Abweichung den wahrscheinlichen Grund: Einheit, Definition, Ver�
 </main>
 </div>
 
+<button class="totop" id="totop" type="button" aria-label="Nach oben">↑</button>
+
 <script>
 (function () {
   var root = document.documentElement;
-  var LABELS = { de: { copy: 'Kopieren', ok: '✓ Kopiert' }, en: { copy: 'Copy', ok: '✓ Copied' } };
+  var LABELS = {
+    de: { copy: 'Kopieren', ok: '✓ Kopiert', top: 'Nach oben', link: 'Link zu diesem Abschnitt', pager: 'Kapitel' },
+    en: { copy: 'Copy', ok: '✓ Copied', top: 'Back to top', link: 'Link to this section', pager: 'Chapters' }
+  };
 
   function setLang(l) {
     root.lang = l;
     document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === l); });
     document.querySelectorAll('.copy').forEach(function (b) { if (!b.classList.contains('ok')) b.textContent = LABELS[l].copy; });
+    document.getElementById('totop').setAttribute('aria-label', LABELS[l].top);
+    document.querySelectorAll('.anchor').forEach(function (a) { a.setAttribute('aria-label', LABELS[l].link); });
+    document.querySelectorAll('.pager').forEach(function (n) { n.setAttribute('aria-label', LABELS[l].pager); });
     try { localStorage.setItem('dv-tutorial-lang', l); } catch (e) {}
   }
+  var sb = document.getElementById('sidebar'), tg = document.getElementById('navtoggle'), scrim = document.getElementById('scrim');
+  var navLinks = Array.prototype.slice.call(sb.querySelectorAll('a'));
+
+  // the bilingual label of a sidebar link, without its number badge
+  function linkLabel(a) {
+    return Array.prototype.filter.call(a.children, function (c) { return !c.classList.contains('rung'); })
+      .map(function (c) { return c.outerHTML; }).join('');
+  }
+  function groupOf(a) {
+    var el = a.previousElementSibling;
+    while (el && el.tagName !== 'H4') el = el.previousElementSibling;
+    return el;
+  }
+  function addAnchor(h, id) {
+    var a = document.createElement('a');
+    a.className = 'anchor'; a.href = '#' + id; a.textContent = '#';
+    h.appendChild(a);
+  }
+
+  // per chapter: label above the title, heading anchors, previous / next links
+  navLinks.forEach(function (link, i) {
+    var id = link.getAttribute('href').slice(1);
+    var sec = document.getElementById(id);
+    if (!sec) return;
+    var h1 = sec.querySelector('.page-head h1');
+    var g = groupOf(link);
+    if (h1) {
+      var k = document.createElement('span');
+      k.className = 'kicker';
+      k.innerHTML = (g ? g.innerHTML : '');
+      h1.parentNode.insertBefore(k, h1);
+      addAnchor(h1, id);
+    }
+    sec.querySelectorAll('h2').forEach(function (h, j) {
+      if (!h.id) h.id = id + '-' + (j + 1);
+      addAnchor(h, h.id);
+    });
+
+    var prev = navLinks[i - 1], next = navLinks[i + 1];
+    var pager = document.createElement('nav');
+    pager.className = 'pager';
+    if (prev) pager.innerHTML += '<a class="prev" href="' + prev.getAttribute('href') + '"><small><span class="de">← Zurück</span><span class="en">← Previous</span></small>' + linkLabel(prev) + '</a>';
+    if (next) pager.innerHTML += '<a class="next" href="' + next.getAttribute('href') + '"><small><span class="de">Weiter →</span><span class="en">Next →</span></small>' + linkLabel(next) + '</a>';
+    var foot = sec.querySelector('footer.foot');
+    sec.insertBefore(pager, foot || null);
+  });
+
+  // hint under each screenshot that it can be enlarged
+  document.querySelectorAll('figure.shot figcaption').forEach(function (c) {
+    c.insertAdjacentHTML('beforeend', '<span class="zoomhint"><span class="de">· Klicken zum Vergrößern</span><span class="en">· Click to enlarge</span></span>');
+  });
+
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
   var saved = null;
   try { saved = localStorage.getItem('dv-tutorial-lang'); } catch (e) {}
@@ -803,13 +917,55 @@ Nenne bei jeder Abweichung den wahrscheinlichen Grund: Einheit, Definition, Ver�
   });
 
   // mobile navigation
-  var sb = document.getElementById('sidebar'), tg = document.getElementById('navtoggle');
-  tg.addEventListener('click', function () { var o = sb.classList.toggle('open'); tg.setAttribute('aria-expanded', o); });
-  sb.addEventListener('click', function (e) { if (e.target.closest('a')) { sb.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); } });
+  function setNav(open) {
+    sb.classList.toggle('open', open); scrim.classList.toggle('open', open);
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  tg.addEventListener('click', function () { setNav(!sb.classList.contains('open')); });
+  scrim.addEventListener('click', function () { setNav(false); });
+  sb.addEventListener('click', function (e) { if (e.target.closest('a')) setNav(false); });
+
+  // enlarge screenshots
+  var lb = document.createElement('div'), lbImg = document.createElement('img'), lastImg = null;
+  lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+  lb.appendChild(lbImg); document.body.appendChild(lb);
+  function openLb(img) {
+    lbImg.src = img.currentSrc || img.src; lbImg.alt = img.alt; lastImg = img;
+    lb.classList.add('open'); document.body.style.overflow = 'hidden';
+  }
+  function closeLb() {
+    lb.classList.remove('open'); document.body.style.overflow = '';
+    if (lastImg) lastImg.focus();
+  }
+  document.querySelectorAll('figure.shot img').forEach(function (img) {
+    img.tabIndex = 0;
+    img.addEventListener('click', function () { openLb(img); });
+    img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(img); } });
+  });
+  lb.addEventListener('click', closeLb);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (lb.classList.contains('open')) closeLb();
+    else if (sb.classList.contains('open')) setNav(false);
+  });
+
+  // reading progress + back to top
+  var bar = document.getElementById('progress'), totop = document.getElementById('totop');
+  function onScroll() {
+    var d = document.documentElement, max = d.scrollHeight - d.clientHeight;
+    bar.style.width = (max > 0 ? Math.min(100, d.scrollTop / max * 100) : 0) + '%';
+    totop.classList.toggle('show', d.scrollTop > 600);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  totop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('main').focus({ preventScroll: true });
+  });
 
   // highlight the current chapter in the sidebar
   var links = {};
-  sb.querySelectorAll('a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  navLinks.forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
