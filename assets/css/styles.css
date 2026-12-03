@@ -182,6 +182,19 @@ figure.shot.ph-img { border: 2px dashed var(--ph-dash); border-radius: var(--rad
 figure.shot.ph-img b { display: block; color: var(--heading); margin-bottom: 4px; }
 figure.shot figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 
+/* request → result flow: two numbered steps, images in frames of equal height, arrow in between */
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; margin: 18px 0; }
+figure.shot.flow-step { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.flow-label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 650; color: var(--heading); }
+.flow-num { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; }
+figure.shot.flow-step img { aspect-ratio: 3 / 2; object-fit: contain; background: var(--bg); }
+.flow-arrow { display: flex; flex-direction: column; align-items: center; gap: 4px; align-self: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.flow-arrow-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--blue-soft); color: var(--accent); font-size: 18px; font-weight: 700; }
+@media (max-width: 760px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow-arrow-icon { transform: rotate(90deg); }
+}
+
 /* animated GIF player: first frame + play button while paused; replay / stop while playing */
 .gif-stage { position: relative; padding-top: 34px; }   /* strip above the image holds the badge and controls */
 .gif-poster { display: none; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: zoom-in; }
