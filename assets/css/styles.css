@@ -67,8 +67,6 @@ html[lang="de"] .en, html[lang="en"] .de { display: none !important; }
   background: var(--logo-blue); color: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 2px 10px rgba(0,30,70,.12); }
 .brand { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; min-width: 0; }
 .brand-logo { display: block; height: 34px; width: auto; flex: none; }
-.brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.3); }
-.brand-text span { opacity: .78; margin-left: 4px; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .tbtn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,.22);
   background: rgba(255,255,255,.10); color: #fff; font: 600 13px var(--font); cursor: pointer; white-space: nowrap; }
@@ -268,7 +266,6 @@ tbody tr:nth-child(even) td { background: var(--blue-tint); }
   .flow { grid-template-columns: 1fr; }
   .flow .arrow { transform: rotate(90deg); }
   .page-head h1 { font-size: 24px; }
-  .brand-text span { display: none; }
   .tbtn .lbl, .tbtn kbd { display: none; }
   .tbtn { width: 34px; padding: 0; justify-content: center; }
   .scrim.open { display: block; position: fixed; inset: 60px 0 0 0; z-index: 24; background: var(--scrim); }
@@ -278,7 +275,6 @@ tbody tr:nth-child(even) td { background: var(--blue-tint); }
 @media (max-width: 560px) {
   .topbar { gap: 8px; padding: 0 10px; }
   .top-actions { gap: 5px; }
-  .brand-text { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
