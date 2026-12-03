@@ -363,7 +363,7 @@
     <thead><tr><th></th><th class="de">Schnellweg</th><th class="en">Fast path</th><th class="de">Sorgfältiger Weg</th><th class="en">Careful road</th></tr></thead>
     <tbody>
       <tr><th class="de">Wie</th><th class="en">How</th><td class="de">Ein Auftrag an den Data Visualizer (Kapitel 1)</td><td class="en">One request to the Data Visualizer (chapter 1)</td><td class="de">Terra recherchiert und baut die Tabelle, der Data Visualizer zeichnet</td><td class="en">Terra researches and builds the table, the Data Visualizer draws</td></tr>
-      <tr><th class="de">Dauer</th><th class="en">Time</th><td class="de">1 Minute</td><td class="en">1 minute</td><td class="de">10–15 Minuten</td><td class="en">10–15 minutes</td></tr>
+      <tr><th class="de">Dauer</th><th class="en">Time</th><td class="de">1 Minute</td><td class="en">1 minute</td><td class="de">15–20 Minuten (davon 4–6 Minuten Recherche)</td><td class="en">15–20 minutes (4–6 of them for the research)</td></tr>
       <tr><th class="de">Gut für</th><th class="en">Good for</th><td class="de">Eine saubere, öffentliche Zahlenreihe; schnelle Überblicke</td><td class="en">One clean public series; quick overviews</td><td class="de">Zahlen aus mehreren Quellen oder aus PDFs; alles, was ins Management geht</td><td class="en">Figures from several sources or from PDFs; anything going to management</td></tr>
       <tr><th class="de">Prüfbar</th><th class="en">Checkable</th><td class="de">Quelle im Diagramm, Excel-Export</td><td class="en">Source in the chart, Excel export</td><td class="de">Jede Zahl mit URL und Fundstelle im Blatt „Quellen“</td><td class="en">Every figure with URL and location on the "Sources" sheet</td></tr>
     </tbody>
@@ -376,17 +376,238 @@
     <p><b>Never give confidential figures to Terra.</b> GPT 6.1 Terra is only partly closed, so it gets <b>public</b> data only. KOSMOS's own figures (sales, surveys, usage data) go into a Data Visualizer chat, which runs in the closed part. Do the totals and counts for them in Excel.</p>
   </div>
 
-  <h2><span class="de">Beispiel: der deutsche Spielemarkt</span><span class="en">Example: the German games market</span></h2>
+  <h2><span class="de">Zum Mitmachen: der deutsche Spielemarkt</span><span class="en">Follow along: the German games market</span></h2>
+  <p class="de">Am Ende haben Sie zwei Diagramme für eine Folie: ein <b>Balkendiagramm</b> mit dem Wachstum des deutschen Marktes für Spiele und Puzzle je Jahr (2019–2023) und eine <b>Indexlinie</b> (2019 = 100), die zeigt, wie sich der Markt seitdem entwickelt hat. Jede Zahl hat eine Quelle, jeder Rechenschritt ist nachvollziehbar.</p>
+  <p class="en">At the end you have two charts for a slide: a <b>bar chart</b> with the yearly growth of the German games and puzzles market (2019–2023) and an <b>index line</b> (2019 = 100) showing how the market has developed since. Every figure has a source, and every calculation can be followed.</p>
+
+  <div class="callout de">
+    <p><b>Warum Wachstum und nicht Euro?</b> Spieleverlage e.V. veröffentlicht jedes Jahr vor allem die <b>Veränderung zum Vorjahr in %</b>. Euro-Umsätze werden nur vereinzelt und gerundet genannt („rund 594 Mio. €“). Eine lückenlose Euro-Reihe gibt es öffentlich nicht – also zeichnen wir, was belegt ist. Genau das ist der Sinn des sorgfältigen Wegs: Er macht sichtbar, was belegt ist und was fehlt.</p>
+  </div>
+  <div class="callout en">
+    <p><b>Why growth and not euros?</b> Each year, Spieleverlage e.V. mainly publishes the <b>change vs. the previous year in %</b>. Euro revenue is only mentioned now and then, and rounded ("around €594 million"). There is no complete public euro series, so we chart what is documented. That's the point of the careful road: it shows what is documented and what is missing.</p>
+  </div>
+
+  <div class="tablewrap"><table>
+    <thead><tr><th class="de">Schritt</th><th class="en">Step</th><th class="de">Modell</th><th class="en">Model</th><th class="de">Vorlage</th><th class="en">Template</th><th class="de">Dauer</th><th class="en">Time</th></tr></thead>
+    <tbody>
+      <tr><td class="de">0 · Vorbereitung</td><td class="en">0 · Preparation</td><td class="de">–</td><td class="en">–</td><td class="de">3 Vorlagen anlegen</td><td class="en">set up 3 templates</td><td class="de">einmalig, 5 Min.</td><td class="en">once, 5 min</td></tr>
+      <tr><td class="de">1 · Recherche</td><td class="en">1 · Research</td><td>GPT 6.1 Terra</td><td><code>/datenrecherche</code></td><td class="de">4–6 Min.</td><td class="en">4–6 min</td></tr>
+      <tr><td class="de">2 · Tabelle bauen</td><td class="en">2 · Build the table</td><td class="de">GPT 6.1 Terra (gleicher Chat)</td><td class="en">GPT 6.1 Terra (same chat)</td><td><code>/tabelle-bauen</code></td><td class="de">2–3 Min.</td><td class="en">2–3 min</td></tr>
+      <tr><td class="de">3 · Diagramme</td><td class="en">3 · Charts</td><td class="de">Data Visualizer (neuer Chat)</td><td class="en">Data Visualizer (new chat)</td><td class="de"><code>/diagramm</code> (2×)</td><td class="en"><code>/diagramm</code> (2×)</td><td class="de">3 Min.</td><td class="en">3 min</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- ---------- Step 0 ---------- -->
+  <h3 class="de">Schritt 0 · Vorbereitung (einmalig)</h3>
+  <h3 class="en">Step 0 · Preparation (once)</h3>
   <ol class="steps">
-    <li class="de"><b>Recherche</b> (Terra, Websuche an): Vorlage <code>/datenrecherche</code> mit Thema „Umsatz des deutschen Marktes für Brett-, Karten- und Gesellschaftsspiele“, 2019–2025. <b>Prüfen:</b> Primärquellen (Spieleverlage e.V., Circana), je Jahr eine URL.</li>
-    <li class="en"><b>Research</b> (Terra, web search on): template <code>/datenrecherche</code> with the topic "revenue of the German board, card and party games market", 2019–2025. <b>Check:</b> primary sources (Spieleverlage e.V., Circana), one URL per year.</li>
-    <li class="de"><b>Tabelle bauen</b> (gleicher Chat, Code-Interpreter und File Creator an): Vorlage <code>/tabelle-bauen</code>. Datei herunterladen, in Excel öffnen, einmal speichern, drei Werte gegen die Quellen prüfen.</li>
-    <li class="en"><b>Build the table</b> (same chat, code interpreter and File Creator on): template <code>/tabelle-bauen</code>. Download the file, open it in Excel, save once, check three values against the sources.</li>
-    <li class="de"><b>Diagramm</b>: Neuer Chat mit dem Data Visualizer, Datei hochladen, Vorlage <code>/diagramm</code>. Danach: Wachstum je Segment, Index 2019 = 100.</li>
-    <li class="en"><b>Chart</b>: new chat with the Data Visualizer, upload the file, template <code>/diagramm</code>. Then: growth per segment, index 2019 = 100.</li>
-    <li class="de"><b>Gegenprobe</b> (optional): denselben Gesamtumsatz über den Schnellweg holen und mit <code>/gegenprobe</code> vergleichen. Stimmen beide überein, sind die Zahlen belastbar.</li>
-    <li class="en"><b>Cross-check</b> (optional): get the same total via the fast path and compare with <code>/gegenprobe</code>. If both agree, the figures hold up.</li>
+    <li class="de">Legen Sie diese drei Vorlagen aus <a href="#vorlagen">Kapitel 6</a> an: <code>/datenrecherche</code>, <code>/tabelle-bauen</code> und <code>/diagramm</code>. Wie das geht, steht dort unter „So legen Sie eine Vorlage an“.</li>
+    <li class="en">Set up these three templates from <a href="#vorlagen">chapter 6</a>: <code>/datenrecherche</code>, <code>/tabelle-bauen</code> and <code>/diagramm</code>. How to do it is explained there under "How to set up a template".</li>
+    <li class="de">Haben Sie die Vorlagen schon früher angelegt? Dann ersetzen Sie den Text durch die aktuelle Fassung – die Vorlagen wurden nach Tests überarbeitet und haben neue Felder.</li>
+    <li class="en">Set them up earlier? Replace the text with the current version: the templates were revised after testing and have new fields.</li>
   </ol>
+  <div class="callout warn de"><p><b>Häufigster Fehler:</b> Ins Feld „Prompt Content“ gehört der <b>Vorlagentext mit den <span class="ph">{{feldern}}</span></b> aus Kapitel 6 – nicht die Feldwerte unten. Die Feldwerte tragen Sie erst später im Chat in das Formular ein. Und: „Prompt Name“ nicht leer lassen.</p></div>
+  <div class="callout warn en"><p><b>Most common mistake:</b> the "Prompt Content" field takes the <b>template text with the <span class="ph">{{fields}}</span></b> from chapter 6, not the field values below. You enter the field values later, in the form in the chat. And don't leave "Prompt Name" empty.</p></div>
+  <div class="shotrow de">
+    <figure class="shot gif" data-steps="3">
+      <img src="assets/img/screenshots/de/ch4-template-setup.gif" alt="Animation in 3 Schritten: über das Profilmenü den Arbeitsbereich öffnen und eine Prompt-Vorlage anlegen">
+      <figcaption>In 3 Schritten: Profilmenü → Workspace → Prompt-Vorlage anlegen</figcaption>
+    </figure>
+  </div>
+  <div class="shotrow en">
+    <figure class="shot gif" data-steps="3">
+      <img src="assets/img/screenshots/en/ch4-template-setup.gif" alt="Animation in 3 steps: opening the workspace from the profile menu and setting up a prompt template">
+      <figcaption>In 3 steps: profile menu → Workspace → set up a prompt template</figcaption>
+    </figure>
+  </div>
+
+  <!-- ---------- Step 1 ---------- -->
+  <h3 class="de">Schritt 1 · Recherche mit GPT 6.1 Terra (4–6 Min.)</h3>
+  <h3 class="en">Step 1 · Research with GPT 6.1 Terra (4–6 min)</h3>
+  <ol class="steps">
+    <li class="de"><b>Neuer Chat</b> → in der Modellauswahl <b>gpt-6.1-terra</b> wählen.</li>
+    <li class="en"><b>New chat</b> → pick <b>gpt-6.1-terra</b> in the model picker.</li>
+    <li class="de"><b>Websuche einschalten:</b> das Globus-Symbol unter dem Eingabefeld anklicken, bis es blau ist.</li>
+    <li class="en"><b>Switch on web search:</b> click the globe icon below the input box until it turns blue.</li>
+    <li class="de"><code>/datenrecherche</code> tippen und die Vorlage auswählen. Es öffnet sich ein Formular mit fünf Feldern.</li>
+    <li class="en">Type <code>/datenrecherche</code> and pick the template. A form with five fields opens.</li>
+    <li class="de"><b>Jedes Feld einzeln füllen:</b> unten auf „Kopieren“ klicken, ins passende Feld einfügen. Dann absenden.</li>
+    <li class="en"><b>Fill in each field:</b> click "Copy" below and paste into the matching field. Then send.</li>
+  </ol>
+
+  <div class="fieldbox de">
+    <div class="codebox-bar"><span class="cb-title">/datenrecherche<span class="cb-where">· Feldwerte</span><span class="tag terra">Terra</span></span></div>
+    <div class="field"><span class="fname">thema</span><span class="fval">Umsatzentwicklung des deutschen Marktes für Spiele und Puzzle („Spiele und Puzzle“), wie sie Spieleverlage e.V. jedes Jahr Ende Januar/Anfang Februar mit Zahlen von Circana (früher NPD) veröffentlicht</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">region</span><span class="fval">Deutschland</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">zeitraum</span><span class="fval">2019–2025, nur ganze Kalenderjahre</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">kennzahlen</span><span class="fval">Umsatzveränderung zum Vorjahr in % für „Spiele und Puzzle“, eine Zeile pro Jahr; nennt dieselbe Mitteilung auch einen Wert ohne Sammelkarten, diesen als eigene Zeile; Umsatz in Mio. € nur, wenn ausdrücklich genannt</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">quellen</span><span class="fval">spieleverlage-ev.de, spielwarenmesse.de, circana.com, dvsi.de</span><button class="copy" type="button">Kopieren</button></div>
+  </div>
+  <div class="fieldbox en">
+    <div class="codebox-bar"><span class="cb-title">/datenrecherche<span class="cb-where">· field values</span><span class="tag terra">Terra</span></span></div>
+    <div class="field"><span class="fname">topic</span><span class="fval">full-year revenue development of the German games and puzzles market ("Spiele und Puzzle"), as published each year in late January / early February by Spieleverlage e.V. with Circana (formerly NPD) data</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">region</span><span class="fval">Germany</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">period</span><span class="fval">2019–2025, full calendar years only</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">metrics</span><span class="fval">revenue change vs. previous year in % for "Spiele und Puzzle", one row per year; if the same release also states a figure excluding trading cards, add it as a separate row; revenue in € million only where explicitly stated</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">sources</span><span class="fval">spieleverlage-ev.de, spielwarenmesse.de, circana.com, dvsi.de</span><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <ol class="steps" start="5">
+    <li class="de"><b>4–6 Minuten warten.</b> Terra sucht und liest dabei 10–20 Webseiten und liefert dann eine Tabelle mit einer Zeile je Jahr, Quelle und Fundstelle.</li>
+    <li class="en"><b>Wait 4–6 minutes.</b> Terra searches and reads 10–20 web pages, then returns a table with one row per year, source and location.</li>
+  </ol>
+
+  <div class="shotrow de">
+    <figure class="shot gif" data-steps="6">
+      <img src="assets/img/screenshots/de/ch4-research.gif" alt="Animation in 6 Schritten: Recherche mit GPT 6.1 Terra über die Vorlage /datenrecherche starten">
+      <figcaption>In 6 Schritten: Terra wählen, Websuche an, /datenrecherche aufrufen, Felder füllen, absenden, Ergebnis</figcaption>
+    </figure>
+  </div>
+  <div class="shotrow en">
+    <figure class="shot gif" data-steps="6">
+      <img src="assets/img/screenshots/en/ch4-research.gif" alt="Animation in 6 steps: starting the research with GPT 6.1 Terra via the /datenrecherche template">
+      <figcaption>In 6 steps: pick Terra, web search on, call /datenrecherche, fill in the fields, send, result</figcaption>
+    </figure>
+  </div>
+
+  <!-- ---------- Step 2 ---------- -->
+  <h3 class="de">Schritt 2 · Tabelle bauen, gleicher Terra-Chat (2–3 Min.)</h3>
+  <h3 class="en">Step 2 · Build the table, same Terra chat (2–3 min)</h3>
+  <ol class="steps">
+    <li class="de">Im selben Chat <b>Code-Interpreter</b> (Terminal-Symbol) und <b>File Creator</b> (Werkzeug-Symbol) einschalten. Die Websuche darf an bleiben.</li>
+    <li class="en">In the same chat, switch on the <b>code interpreter</b> (terminal icon) and the <b>File Creator</b> (tools icon). Web search can stay on.</li>
+    <li class="de"><code>/tabelle-bauen</code> tippen, Vorlage wählen, die drei Felder füllen, absenden:</li>
+    <li class="en">Type <code>/tabelle-bauen</code>, pick the template, fill in the three fields, send:</li>
+  </ol>
+
+  <div class="fieldbox de">
+    <div class="codebox-bar"><span class="cb-title">/tabelle-bauen<span class="cb-where">· Feldwerte</span><span class="tag terra">Terra</span></span></div>
+    <div class="field"><span class="fname">dateiname</span><span class="fval">spielemarkt_de_2019-2023.xlsx</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">inhalt</span><span class="fval">die Zeilen „Umsatzveränderung zum Vorjahr“ für „Spiele und Puzzle“ 2019–2023 aus der Recherche oben, für 2023 der Wert mit Sammelkarten; die Euro-Werte, der Wert 2023 ohne Sammelkarten und „2024/2025 nicht gefunden“ kommen ins Blatt „Hinweise“</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">berechnungen</span><span class="fval">Kennzahl „Index (2019 = 100)“, berechnet aus den Veränderungen: 2019 = 100, jedes Folgejahr = Vorjahresindex × (1 + Veränderung / 100)</span><button class="copy" type="button">Kopieren</button></div>
+  </div>
+  <div class="fieldbox en">
+    <div class="codebox-bar"><span class="cb-title">/tabelle-bauen<span class="cb-where">· field values</span><span class="tag terra">Terra</span></span></div>
+    <div class="field"><span class="fname">file_name</span><span class="fval">spielemarkt_de_2019-2023.xlsx</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">content</span><span class="fval">the "Revenue change vs. prior year" rows for "Spiele und Puzzle" 2019–2023 from the research above, using the 2023 figure incl. trading cards; the euro values, the 2023 figure excl. trading cards and "2024/2025 not found" go to the "Notes" sheet</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">calculations</span><span class="fval">metric "Index (2019 = 100)", calculated from the changes: 2019 = 100, each following year = previous index × (1 + change / 100)</span><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <ol class="steps" start="3">
+    <li class="de"><b>Herunterladen:</b> Über der Antwort erscheint die Datei (z. B. „spielemarkt_de_2019-2… 9 KB“). <b>Auf den Dateinamen klicken</b> – dann lädt die Excel-Datei. Nicht per Rechtsklick „Speichern unter“: Das speichert eine HTML-Seite.</li>
+    <li class="en"><b>Download:</b> the file appears above the answer (e.g. "spielemarkt_de_2019-2… 9 KB"). <b>Click the file name</b> and the Excel file downloads. Don't use right-click "Save as": that saves an HTML page.</li>
+    <li class="de">Datei in Excel öffnen und einmal <kbd>Strg</kbd>+<kbd>S</kbd> drücken.</li>
+    <li class="en">Open the file in Excel and press <kbd>Ctrl</kbd>+<kbd>S</kbd> once.</li>
+  </ol>
+  <p class="note de">Die Vorschläge unter der Antwort („Bitte hänge die Datei an …“) erzeugt KOSMOS-KI automatisch. Ignorieren – die Datei ist da.</p>
+  <p class="note en">The suggestions below the answer ("Please attach the file …") are generated automatically by KOSMOS-KI. Ignore them: the file is there.</p>
+
+  <div class="shotrow de">
+    <figure class="shot gif" data-steps="5">
+      <img src="assets/img/screenshots/de/ch4-build-table.gif" alt="Animation in 5 Schritten: Code-Interpreter und File Creator einschalten, /tabelle-bauen ausfüllen und die Excel-Datei herunterladen">
+      <figcaption>In 5 Schritten: Code-Interpreter und File Creator an, /tabelle-bauen ausfüllen, Datei herunterladen</figcaption>
+    </figure>
+  </div>
+  <div class="shotrow en">
+    <figure class="shot gif" data-steps="5">
+      <img src="assets/img/screenshots/en/ch4-build-table.gif" alt="Animation in 5 steps: switching on the code interpreter and File Creator, filling in /tabelle-bauen and downloading the Excel file">
+      <figcaption>In 5 steps: code interpreter and File Creator on, fill in /tabelle-bauen, download the file</figcaption>
+    </figure>
+  </div>
+
+
+  <!-- ---------- Step 3 ---------- -->
+  <h3 class="de">Schritt 3 · Zwei Diagramme mit dem Data Visualizer (3 Min.)</h3>
+  <h3 class="en">Step 3 · Two charts with the Data Visualizer (3 min)</h3>
+  <ol class="steps">
+    <li class="de"><b>Neuer Chat</b> → Modell <b>Data-Visualizer</b>. Die Excel-Datei per <code>+</code> → <b>Dateien hochladen</b> anhängen. (Dateien wandern nicht zwischen Chats.)</li>
+    <li class="en"><b>New chat</b> → model <b>Data-Visualizer</b>. Attach the Excel file via <code>+</code> → <b>Upload files</b>. (Files don't travel between chats.)</li>
+    <li class="de"><b>Diagramm 1 – Balken:</b> <code>/diagramm</code> tippen, Vorlage wählen, Felder füllen, absenden. „No sources found“ erscheint zuerst – 20–30 Sekunden warten.</li>
+    <li class="en"><b>Chart 1, bars:</b> type <code>/diagramm</code>, pick the template, fill in the fields, send. "No sources found" shows first: wait 20–30 seconds.</li>
+  </ol>
+
+  <div class="fieldbox de">
+    <div class="codebox-bar"><span class="cb-title">/diagramm<span class="cb-where">· Diagramm 1: Balken</span><span class="tag dv">Data Visualizer</span></span></div>
+    <div class="field"><span class="fname">frage</span><span class="fval">Wie stark ist der deutsche Markt für Spiele und Puzzle jedes Jahr gewachsen?</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">diagrammtyp</span><span class="fval">Balkendiagramm, Werte an den Balken</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">kennzahl</span><span class="fval">Umsatzveränderung zum Vorjahr</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">kategorien</span><span class="fval">ein Balken pro Jahr</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">zeitraum</span><span class="fval">2019–2023</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">hervorheben</span><span class="fval">2020 (Corona-Boom) und 2022 (Rückgang)</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">untertitel</span><span class="fval">Veränderung zum Vorjahr in %, Spiele und Puzzle; 2023 inkl. Sammelkarten</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">export</span><span class="fval">PNG, PDF</span><button class="copy" type="button">Kopieren</button></div>
+  </div>
+  <div class="fieldbox en">
+    <div class="codebox-bar"><span class="cb-title">/diagramm<span class="cb-where">· chart 1: bars</span><span class="tag dv">Data Visualizer</span></span></div>
+    <div class="field"><span class="fname">question</span><span class="fval">How strongly did the German games and puzzles market grow each year?</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">chart_type</span><span class="fval">bar chart, values on the bars</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">metric</span><span class="fval">Revenue change vs. prior year</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">categories</span><span class="fval">one bar per year</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">period</span><span class="fval">2019–2023</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">highlight</span><span class="fval">2020 (COVID boom) and 2022 (decline)</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">subtitle</span><span class="fval">Change vs. previous year in %, games and puzzles; 2023 incl. trading cards</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">export</span><span class="fval">PNG, PDF</span><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <div class="shotrow de">
+    <figure class="shot gif" data-steps="4">
+      <img src="assets/img/screenshots/de/ch4-chart-bars.gif" alt="Animation in 4 Schritten: Data Visualizer wählen, Excel-Datei hochladen, Vorlage /diagramm aufrufen und ausfüllen, Balkendiagramm erhalten">
+      <figcaption>In 4 Schritten: Data Visualizer wählen, Datei hochladen, /diagramm ausfüllen, Balkendiagramm</figcaption>
+    </figure>
+  </div>
+  <div class="shotrow en">
+    <figure class="shot gif" data-steps="4">
+      <img src="assets/img/screenshots/en/ch4-chart-bars.gif" alt="Animation in 4 steps: picking the Data Visualizer, uploading the Excel file, calling and filling in the /diagramm template, getting the bar chart">
+      <figcaption>In 4 steps: pick the Data Visualizer, upload the file, fill in /diagramm, bar chart</figcaption>
+    </figure>
+  </div>
+
+  <ol class="steps" start="4">
+    <li class="de"><b>Diagramm 2 – Indexlinie:</b> im selben Chat noch einmal <code>/diagramm</code>, diesmal mit diesen Werten:</li>
+    <li class="en"><b>Chart 2, index line:</b> in the same chat, <code>/diagramm</code> once more, this time with these values:</li>
+  </ol>
+
+  <div class="fieldbox de">
+    <div class="codebox-bar"><span class="cb-title">/diagramm<span class="cb-where">· Diagramm 2: Indexlinie</span><span class="tag dv">Data Visualizer</span></span></div>
+    <div class="field"><span class="fname">frage</span><span class="fval">Wie hat sich der deutsche Markt für Spiele und Puzzle seit 2019 entwickelt?</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">diagrammtyp</span><span class="fval">Liniendiagramm, y-Achse von 90 bis 135</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">kennzahl</span><span class="fval">Index (2019 = 100)</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">kategorien</span><span class="fval">nur Spiele und Puzzle</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">zeitraum</span><span class="fval">2019–2023</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">hervorheben</span><span class="fval">keine</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">untertitel</span><span class="fval">Berechnet aus den jährlichen Wachstumsraten; 2023 inkl. Sammelkarten (ohne: +3 %)</span><button class="copy" type="button">Kopieren</button></div>
+    <div class="field"><span class="fname">export</span><span class="fval">PNG, PDF</span><button class="copy" type="button">Kopieren</button></div>
+  </div>
+  <div class="fieldbox en">
+    <div class="codebox-bar"><span class="cb-title">/diagramm<span class="cb-where">· chart 2: index line</span><span class="tag dv">Data Visualizer</span></span></div>
+    <div class="field"><span class="fname">question</span><span class="fval">How has the German games and puzzles market developed since 2019?</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">chart_type</span><span class="fval">line chart, y-axis from 90 to 135</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">metric</span><span class="fval">Index (2019 = 100)</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">categories</span><span class="fval">games and puzzles only</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">period</span><span class="fval">2019–2023</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">highlight</span><span class="fval">none</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">subtitle</span><span class="fval">Calculated from annual growth rates; 2023 incl. trading cards (excl.: +3 %)</span><button class="copy" type="button">Copy</button></div>
+    <div class="field"><span class="fname">export</span><span class="fval">PNG, PDF</span><button class="copy" type="button">Copy</button></div>
+  </div>
+
+  <figure class="shot de">
+    <img src="assets/img/screenshots/de/ch4-chart-index.png" alt="Liniendiagramm: Index des deutschen Marktes für Spiele und Puzzle, 2019 = 100, steigt auf 130,31 im Jahr 2023 mit einem Rückgang 2022">
+    <figcaption>Diagramm 2: Indexlinie 2019 = 100 – 121 · 125,84 · 119,55 · 130,31, y-Achse von 90 bis 135</figcaption>
+  </figure>
+  <figure class="shot en">
+    <img src="assets/img/screenshots/en/ch4-chart-index.png" alt="Line chart: index of the German games and puzzles market, 2019 = 100, rising to 130.31 in 2023 with a dip in 2022">
+    <figcaption>Chart 2: index line 2019 = 100 – 121 · 125.84 · 119.55 · 130.31, y-axis from 90 to 135</figcaption>
+  </figure>
+
+  <p class="de"><b>Jahre doppelt („2019 2019 2020“) oder Balken zwischen den Jahren?</b> Im selben Chat nachschreiben:</p>
+  <p class="en"><b>Years doubled ("2019 2019 2020") or bars between the years?</b> Follow up in the same chat:</p>
+  <div class="codebox" data-copy>
+    <div class="codebox-bar"><span class="cb-title"><span class="de">Nachfrage: Jahresachse</span><span class="en">Follow-up: year axis</span><span class="tag dv">Data Visualizer</span></span><button class="copy" type="button">Kopieren</button></div>
+<pre class="de">Jahre als Kategorien, keine Zahlen: jedes Jahr genau einmal an der Achse. Zeichne das Diagramm neu, sonst unverändert.</pre>
+<pre class="en">Years as categories, not numbers: each year exactly once on the axis. Redraw the chart, otherwise unchanged.</pre>
+  </div>
+
+
   <p class="de">Alle Vorlagen finden Sie in <a href="#vorlagen">Kapitel 6</a>.</p>
   <p class="en">All templates are in <a href="#vorlagen">chapter 6</a>.</p>
 </section>
@@ -450,11 +671,13 @@
   <ol class="steps">
     <li class="de">Seitenleiste → <b>Arbeitsbereich</b> → <b>Prompts</b> → <b>+</b>.</li>
     <li class="en">Sidebar → <b>Workspace</b> → <b>Prompts</b> → <b>+</b>.</li>
-    <li class="de"><b>Titel</b> und <b>Befehl</b> eintragen (z. B. <code>diagramm</code>), den Vorlagentext unten kopieren und einfügen, speichern.</li>
-    <li class="en">Enter a <b>title</b> and a <b>command</b> (e.g. <code>diagramm</code>), copy and paste the template text below, save.</li>
+    <li class="de"><b>Prompt Name</b> (z. B. „Diagramm“) und <b>Befehl</b> eintragen (z. B. <code>/diagramm</code>). Ins Feld <b>Prompt Content</b> den Vorlagentext unten einfügen – mit den <span class="ph">{{feldern}}</span>, <b>nicht</b> mit Ihren Feldwerten. Dann <b>Save &amp; Create</b>.</li>
+    <li class="en">Enter a <b>Prompt Name</b> (e.g. "Chart") and a <b>command</b> (e.g. <code>/diagramm</code>). Paste the template text below into <b>Prompt Content</b>, with the <span class="ph">{{fields}}</span>, <b>not</b> your field values. Then <b>Save &amp; Create</b>.</li>
     <li class="de">Im Chat <code>/diagramm</code> tippen und auswählen. Jedes <span class="ph">{{feld}}</span> wird zu einem Eingabefeld. Nicht benötigte Felder: „keine“ eintragen.</li>
     <li class="en">Type <code>/diagramm</code> in the chat and pick it. Every <span class="ph">{{field}}</span> becomes an input field. For fields you don't need, enter "none".</li>
   </ol>
+  <div class="callout de"><p><b>Befehle bleiben deutsch.</b> Nutzen Sie die englischen Vorlagentexte, behalten Sie trotzdem die Befehle <code>/datenrecherche</code>, <code>/tabelle-bauen</code>, <code>/diagramm</code> usw. – so passen die Schritte in Kapitel 4 in beiden Sprachen. Nehmen Sie für alle Vorlagen dieselbe Sprache, damit Feldnamen und Blattnamen zusammenpassen.</p></div>
+  <div class="callout en"><p><b>Commands stay German.</b> Even with the English template texts, keep the commands <code>/datenrecherche</code>, <code>/tabelle-bauen</code>, <code>/diagramm</code> and so on, so the steps in chapter 4 match in both languages. Use the same language for all templates, so field and sheet names fit together.</p></div>
   <div class="callout de"><p><b>Wichtig:</b> Vorlagen funktionieren mit dem Data Visualizer, weil sie zu Ihrer Nachricht werden. Skills, System-Prompts oder eigene Assistenten <b>auf Basis des Data Visualizers</b> wirken dagegen nicht – er nutzt immer seine eigenen Anweisungen.</p></div>
   <div class="callout en"><p><b>Important:</b> templates work with the Data Visualizer because they become your message. Skills, system prompts or custom assistants <b>built on the Data Visualizer</b> have no effect: it always uses its own instructions.</p></div>
 
@@ -471,55 +694,50 @@
 <pre class="en">Create a chart from the data in this chat.
 Question: <span class="ph">{{question}}</span>
 Chart type: <span class="ph">{{chart_type}}</span>
+Metric: <span class="ph">{{metric}}</span>
 Categories: <span class="ph">{{categories}}</span>
 Period: <span class="ph">{{period}}</span>
 Highlight: <span class="ph">{{highlight}}</span>
+Subtitle: <span class="ph">{{subtitle}}</span>
 Export: <span class="ph">{{export}}</span>
-Use only the values from the data, without conversion. Years are categories, not numbers. If values are missing in a column, say so instead of calculating them yourself.</pre>
+Use only the values from the data, without conversion. If the data has a "Metric" column, use only the rows of the metric named above. Years are categories, not numbers: each year exactly once on the axis. If values are missing, say so instead of calculating them yourself.</pre>
 <pre class="de">Erstelle aus den Daten in diesem Chat ein Diagramm.
 Frage: <span class="ph">{{frage}}</span>
 Diagrammtyp: <span class="ph">{{diagrammtyp}}</span>
+Kennzahl: <span class="ph">{{kennzahl}}</span>
 Kategorien: <span class="ph">{{kategorien}}</span>
 Zeitraum: <span class="ph">{{zeitraum}}</span>
 Hervorheben: <span class="ph">{{hervorheben}}</span>
+Untertitel: <span class="ph">{{untertitel}}</span>
 Export: <span class="ph">{{export}}</span>
-Nutze nur die Werte aus den Daten, ohne Umrechnung. Jahre sind Kategorien, keine Zahlen. Fehlen Werte in einer Spalte, sag es, statt sie selbst zu berechnen.</pre>
+Nutze nur die Werte aus den Daten, ohne Umrechnung. Hat die Tabelle eine Spalte „Kennzahl“, nimm nur die Zeilen der oben genannten Kennzahl. Jahre sind Kategorien, keine Zahlen: jedes Jahr genau einmal an der Achse. Fehlen Werte, sag es, statt sie selbst zu berechnen.</pre>
   </div>
-
-  <details class="more">
-    <summary><span class="de">Beispiel: so füllen Sie /diagramm aus</span><span class="en">Example: how to fill in /diagramm</span></summary>
-    <div><div class="codebox" data-copy>
-      <div class="codebox-bar"><span class="cb-title"><span class="de">Ausgefüllt</span><span class="en">Filled in</span></span><button class="copy" type="button">Kopieren</button></div>
-<pre class="de">frage: Wie hat sich der Gesamtumsatz des deutschen Spielemarkts entwickelt?
-diagrammtyp: Liniendiagramm
-kategorien: nur Gesamtmarkt
-zeitraum: 2019–2025
-hervorheben: den Corona-Effekt 2020/2021
-export: PNG, PDF</pre>
-<pre class="en">question: How has total revenue of the German games market developed?
-chart_type: line chart
-categories: total market only
-period: 2019–2025
-highlight: the COVID effect in 2020/2021
-export: PNG, PDF</pre>
-    </div></div>
-  </details>
+  <p class="note de">Nicht benötigte Felder (z. B. <span class="ph">{{kennzahl}}</span> bei einer einfachen Tabelle) mit „keine“ füllen. Ausgefüllte Beispiele: <a href="#ablauf">Kapitel 4</a>, Schritt 3.</p>
+  <p class="note en">Fill fields you don't need (e.g. <span class="ph">{{metric}}</span> for a simple table) with "none". Filled-in examples: <a href="#ablauf">chapter 4</a>, step 3.</p>
 
   <h2><span class="de">Für GPT 6.1 Terra (nur öffentliche Daten)</span><span class="en">For GPT 6.1 Terra (public data only)</span></h2>
 
   <div class="codebox" data-copy>
     <div class="codebox-bar"><span class="cb-title">/datenrecherche<span class="cb-where de">· Websuche an</span><span class="cb-where en">· web search on</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
 <pre class="en">Research reliable figures on <span class="ph">{{topic}}</span> for <span class="ph">{{region}}</span> in the period <span class="ph">{{period}}</span>. Figures wanted: <span class="ph">{{metrics}}</span>.
+Search these sources first: <span class="ph">{{sources}}</span>.
 Rules:
-- Prefer primary sources: statistics offices, trade associations, original press releases from market researchers. Use secondary sources only if they name the primary source.
+- Prefer primary sources: the publisher itself, statistics offices, trade associations, original press releases from market researchers. Use trade press only if it names the primary source.
+- Only whole reporting periods (e.g. full calendar years). Do not put partial periods (e.g. January–August) in the table; list them under "Gaps and notes".
+- One series = one segment with the same definition in every year. If a source gives several definitions (e.g. with and without trading cards), give each as its own row.
 - Take figures verbatim from the source. Do not estimate, interpolate or convert anything.
+- If you find no figure for a year, write "not found". No substitute values.
 - For every figure, give: value, unit, reference year, publisher, publication date, URL, location (page, table or paragraph).
 - Record definition changes, revised prior-year values and missing years under "Gaps and notes".
 Output: table Year | Metric | Segment | Value | Unit | Source (URL) | Location, followed by the list "Gaps and notes".</pre>
 <pre class="de">Recherchiere belastbare Zahlen zu <span class="ph">{{thema}}</span> für <span class="ph">{{region}}</span> im Zeitraum <span class="ph">{{zeitraum}}</span>. Gesuchte Kennzahlen: <span class="ph">{{kennzahlen}}</span>.
+Suche zuerst in diesen Quellen: <span class="ph">{{quellen}}</span>.
 Regeln:
-- Bevorzuge Primärquellen: statistische Ämter, Branchenverbände, Original-Pressemitteilungen von Marktforschern. Sekundärquellen nur, wenn sie die Primärquelle nennen.
+- Bevorzuge Primärquellen: den Herausgeber selbst, statistische Ämter, Branchenverbände, Original-Pressemitteilungen von Marktforschern. Fachpresse nur, wenn sie die Primärquelle nennt.
+- Nur ganze Berichtszeiträume (z. B. ganze Kalenderjahre). Teilzeiträume (z. B. Januar–August) nicht in die Tabelle, sondern unter „Lücken und Hinweise“.
+- Eine Zeitreihe = ein Segment mit derselben Abgrenzung in allen Jahren. Nennt eine Quelle mehrere Abgrenzungen (z. B. mit und ohne Sammelkarten), jede als eigene Zeile.
 - Übernimm Zahlen wörtlich aus der Quelle. Schätze, interpoliere oder rechne nichts um.
+- Findest du für ein Jahr keine Zahl, schreib „nicht gefunden“. Keine Ersatzwerte.
 - Gib für jede Zahl an: Wert, Einheit, Bezugsjahr, Herausgeber, Veröffentlichungsdatum, URL, Fundstelle (Seite, Tabelle oder Absatz).
 - Notiere Definitionswechsel, revidierte Vorjahreswerte und fehlende Jahre unter „Lücken und Hinweise“.
 Ausgabe: Tabelle Jahr | Kennzahl | Segment | Wert | Einheit | Quelle (URL) | Fundstelle, danach die Liste „Lücken und Hinweise“.</pre>
@@ -528,19 +746,21 @@ Ausgabe: Tabelle Jahr | Kennzahl | Segment | Wert | Einheit | Quelle (URL) | Fun
   <div class="codebox" data-copy>
     <div class="codebox-bar"><span class="cb-title">/tabelle-bauen<span class="cb-where de">· Code-Interpreter und File Creator an</span><span class="cb-where en">· code interpreter and File Creator on</span><span class="tag terra">Terra</span></span><button class="copy" type="button">Kopieren</button></div>
 <pre class="en">Create the Excel file <span class="ph">{{file_name}}</span> from <span class="ph">{{content}}</span>.
-Sheets:
-1. "Data": long format, one row per value: Year | Segment | Metric | Value | Unit | Source ID.
-2. "Analysis": <span class="ph">{{extra_columns}}</span>, as numbers (rounded to 2 decimal places), not as Excel formulas; plus a column "Calculation" that shows the formula as text (e.g. =D3/D2-1).
+Calculated values: <span class="ph">{{calculations}}</span>.
+Sheets, in this order:
+1. "Data" (must be the first sheet, because the Data Visualizer reads only the first sheet): long format, one row per value: Year | Segment | Metric | Value | Unit | Source | Source ID. "Source" = the publisher in plain words (e.g. "Spieleverlage e.V. via spielbox"). Add the calculated values as extra rows with their own metric name, as numbers rounded to 2 decimal places, not as Excel formulas.
+2. "Analysis": the calculated values with a column "Calculation" that shows the arithmetic as text (e.g. "121 × (1 + 4 / 100)"). Calculate with unrounded intermediate values.
 3. "Sources": Source ID | Publisher | Title | Date | URL | Location | Retrieved on.
-4. "Notes": definitions, units, breaks in the series, missing values.
-No merged cells, no blank rows in tables. Return the file for download and say in three sentences what it contains and what is missing.</pre>
+4. "Notes": definitions, units, breaks in the series, missing values, everything that is not in "Data".
+Years as whole numbers without thousands separators. No merged cells, no blank rows in tables. Return the file for download and say in three sentences what it contains and what is missing.</pre>
 <pre class="de">Erstelle die Excel-Datei <span class="ph">{{dateiname}}</span> aus <span class="ph">{{inhalt}}</span>.
-Blätter:
-1. „Daten“: Langformat, eine Zeile pro Wert: Jahr | Segment | Kennzahl | Wert | Einheit | Quellen-ID.
-2. „Auswertung“: <span class="ph">{{zusatzspalten}}</span>, als Zahlen (gerundet auf 2 Nachkommastellen), nicht als Excel-Formeln; dazu eine Spalte „Berechnung“, die die Rechenformel als Text zeigt (z. B. =D3/D2-1).
+Berechnete Werte: <span class="ph">{{berechnungen}}</span>.
+Blätter, in dieser Reihenfolge:
+1. „Daten“ (muss das erste Blatt sein, weil der Data Visualizer nur das erste Blatt liest): Langformat, eine Zeile pro Wert: Jahr | Segment | Kennzahl | Wert | Einheit | Quelle | Quellen-ID. „Quelle“ = Herausgeber im Klartext (z. B. „Spieleverlage e.V. via spielbox“). Die berechneten Werte kommen als zusätzliche Zeilen mit eigenem Kennzahl-Namen dazu, als Zahlen gerundet auf 2 Nachkommastellen, nicht als Excel-Formeln.
+2. „Auswertung“: die berechneten Werte mit einer Spalte „Berechnung“, die den Rechenweg als Text zeigt (z. B. „121 × (1 + 4 / 100)“). Rechne mit ungerundeten Zwischenwerten.
 3. „Quellen“: Quellen-ID | Herausgeber | Titel | Datum | URL | Fundstelle | Abrufdatum.
-4. „Hinweise“: Definitionen, Einheiten, Brüche in der Reihe, fehlende Werte.
-Deutsche Zahlenformate, keine verbundenen Zellen, keine Leerzeilen in Tabellen. Gib die Datei zum Download zurück und sage in drei Sätzen, was sie enthält und was fehlt.</pre>
+4. „Hinweise“: Definitionen, Einheiten, Brüche in der Reihe, fehlende Werte – alles, was nicht in „Daten“ steht.
+Deutsche Zahlenformate, Jahre als ganze Zahl ohne Tausenderpunkt. Keine verbundenen Zellen, keine Leerzeilen in Tabellen. Gib die Datei zum Download zurück und sage in drei Sätzen, was sie enthält und was fehlt.</pre>
   </div>
 
   <div class="codebox" data-copy>
@@ -589,6 +809,12 @@ Nenne bei jeder Abweichung den wahrscheinlichen Grund: Einheit, Definition, Ver�
           <td class="de">Formelzellen? Datei in Excel öffnen, speichern, neu hochladen. Test: einen Wert auf 999 setzen – zeigt das Diagramm 999, liest es Ihre Werte.</td><td class="en">Formula cells? Open the file in Excel, save, upload again. Test: set one value to 999. If the chart shows 999, it's reading your values.</td></tr>
       <tr><td class="de">Die Balken sind nicht sortiert, obwohl Sie es verlangt haben</td><td class="en">The bars aren't sorted, although you asked for it</td>
           <td class="de">Enthält ein Spaltenname einen Punkt (z. B. „Umsatz (Tsd. €)“)? Dann wird die Sortierung ignoriert. Spalte in Excel umbenennen, z. B. „Umsatz (Tsd EUR)“, speichern und neu hochladen.</td><td class="en">Does a column name contain a dot (e.g. "Umsatz (Tsd. €)")? Then the sorting is ignored. Rename the column in Excel, e.g. "Umsatz (Tsd EUR)", save and upload again.</td></tr>
+      <tr><td class="de">„Index values are missing“ oder Werte aus einem zweiten Blatt fehlen</td><td class="en">"Index values are missing", or values from a second sheet are missing</td>
+          <td class="de">Der Data Visualizer liest nur das <b>erste Blatt</b>. Alle Werte fürs Diagramm ins erste Blatt schreiben (bei Terra-Dateien: Vorlage <code>/tabelle-bauen</code> nutzen).</td><td class="en">The Data Visualizer reads only the <b>first sheet</b>. Put every value for the chart on the first sheet (for Terra files: use the <code>/tabelle-bauen</code> template).</td></tr>
+      <tr><td class="de">Quellenzeile zeigt nur „hochgeladene Datei …“</td><td class="en">The source line only says "hochgeladene Datei …" (uploaded file)</td>
+          <td class="de">Normal bei Dateien. Die eigentliche Quelle als Fußzeile auf die Folie setzen.</td><td class="en">Normal for files. Put the actual source on the slide as a footer.</td></tr>
+      <tr><td class="de">„Speichern unter“ auf einer Terra-Datei liefert eine HTML-Seite</td><td class="en">"Save as" on a Terra file gives you an HTML page</td>
+          <td class="de">Einfach auf den Dateinamen über der Antwort klicken – dann lädt die Excel-Datei.</td><td class="en">Just click the file name above the answer: that downloads the Excel file.</td></tr>
       <tr><td class="de">„Ich sehe die Datei nicht“</td><td class="en">"I can't see the file"</td>
           <td class="de">Die Datei stammt aus einem anderen Chat. Herunterladen und hier hochladen.</td><td class="en">The file comes from another chat. Download it and upload it here.</td></tr>
       <tr><td class="de">Upload einer .xls- oder .ods-Datei klappt nicht</td><td class="en">Uploading an .xls or .ods file fails</td>

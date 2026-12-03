@@ -151,26 +151,33 @@
   $('viewbtn').addEventListener('click', function () { setView(isPaged() ? 'full' : 'paged'); });
 
   /* ---------- copy buttons ---------- */
+  function copyText(text, btn) {
+    var done = function () {
+      btn.classList.add('ok'); btn.textContent = LABELS[root.lang].ok;
+      setTimeout(function () { btn.classList.remove('ok'); btn.textContent = LABELS[root.lang].copy; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
   all('[data-copy]').forEach(function (box) {
     var btn = box.querySelector('.copy');
     btn.addEventListener('click', function () {
       // copy the prompt in the language currently shown, braces included
       var pre = box.querySelector('pre.' + root.lang) || box.querySelector('pre');
-      var text = pre.textContent;
-      var done = function () {
-        btn.classList.add('ok'); btn.textContent = LABELS[root.lang].ok;
-        setTimeout(function () { btn.classList.remove('ok'); btn.textContent = LABELS[root.lang].copy; }, 1600);
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else { fallback(); }
-      function fallback() {
-        var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) {}
-        document.body.removeChild(ta);
-      }
+      copyText(pre.textContent, btn);
     });
+  });
+  // field boxes: each button copies the value of its own field
+  all('.fieldbox .field').forEach(function (row) {
+    var btn = row.querySelector('.copy'), val = row.querySelector('.fval');
+    if (btn && val) btn.addEventListener('click', function () { copyText(val.textContent, btn); });
   });
 
   /* ---------- mobile navigation ---------- */
