@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kosmos-KI Data-Visualizer</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#00448b">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* set theme and view before first paint, so the page never flashes */
@@ -79,7 +83,7 @@ html[lang="de"] .en, html[lang="en"] .de { display: none !important; }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 18px;
   background: linear-gradient(90deg, var(--blue-deep) 0%, var(--blue) 100%); color: #fff; border-bottom: 3px solid var(--green); }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; min-width: 0; }
-.brand-mark { font-weight: 800; letter-spacing: .09em; background: #fff; color: var(--blue); padding: 4px 8px; border-radius: 5px; font-size: 13px; flex: none; }
+.brand-logo { display: block; height: 32px; width: auto; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.45); }
 .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
 .brand-text span { opacity: .82; margin-left: 4px; }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -309,7 +313,7 @@ tbody tr:nth-child(even) td { background: var(--blue-tint); }
   <div class="progress" id="progress" aria-hidden="true"></div>
   <button class="navtoggle" id="navtoggle" type="button" aria-label="Navigation" aria-expanded="false">☰</button>
   <a class="brand" href="#start">
-    <span class="brand-mark">KOSMOS</span>
+    <img class="brand-logo" src="assets/kosmos-logo.webp" width="1087" height="353" alt="KOSMOS">
     <span class="brand-text"><strong>Kosmos-KI</strong> <span class="de">Data-Visualizer · Anleitung</span><span class="en">Data-Visualizer · Tutorial</span></span>
   </a>
   <div class="top-actions">
