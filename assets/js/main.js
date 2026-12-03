@@ -85,6 +85,7 @@
   /* ---------- language ---------- */
   function setLang(l) {
     root.lang = l;
+    document.title = l === 'en' ? 'KOSMOS-KI Data Visualizer Training' : 'KOSMOS-KI Data Visualizer Schulung';
     all('.lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === l); });
     all('.copy').forEach(function (b) { if (!b.classList.contains('ok')) b.textContent = LABELS[l].copy; });
     store('dv-tutorial-lang', l);
