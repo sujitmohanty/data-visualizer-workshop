@@ -1,6 +1,6 @@
-# Kosmos-KI Data-Visualizer – Tutorial
+# Kosmos-KI Data Visualizer – Tutorial
 
-A bilingual (German / English) step-by-step tutorial for the **Data-Visualizer** model in Kosmos-KI.
+A bilingual (German / English) step-by-step tutorial for the **Data Visualizer** model in Kosmos-KI.
 It is a static site: plain HTML, CSS and JavaScript, no build step, published with GitHub Pages.
 
 **Live:** https://sujitmohanty.github.io/data-visualizer-workshop/
