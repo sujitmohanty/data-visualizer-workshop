@@ -15,6 +15,7 @@ It is a static site: plain HTML, CSS and JavaScript, no build step, published wi
 │   ├── js/main.js              # language, theme, chapter view, search, copy buttons, image zoom
 │   ├── fonts/                  # Inter variable font (self-hosted) + its OFL licence
 │   ├── icons/                  # favicons and Apple touch icon
+│   ├── video/                  # hero video on the start page (hero.webm)
 │   └── img/
 │       ├── brand/              # KOSMOS logo
 │       └── screenshots/

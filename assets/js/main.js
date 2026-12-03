@@ -347,4 +347,9 @@
   setLang(load('dv-tutorial-lang') === 'en' ? 'en' : 'de');
   route();
   onScroll();
+
+  /* hero video: respect "reduce motion" - stop autoplay and offer controls instead */
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    all('.hero-video video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
 })();
