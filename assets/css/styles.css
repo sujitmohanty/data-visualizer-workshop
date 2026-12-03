@@ -138,10 +138,6 @@ kbd { font: 600 12px var(--mono); background: var(--panel); border: 1px solid va
 .flow .step .who { display: block; margin-top: 8px; font-size: 12.5px; }
 .flow .arrow { display: grid; place-items: center; color: var(--blue-mid); font-size: 22px; font-weight: 800; }
 
-/* badges & callouts */
-.badge-sec, .badge-open { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
-.badge-sec { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-line); }
-.badge-open { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
 /* callouts styled as admonitions: tinted box + strong left accent (note / tip / warning / danger) */
 .callout { border-radius: var(--radius-sm); padding: 14px 16px; margin: 16px 0; background: var(--blue-soft); border: 1px solid var(--blue-line); border-left: 4px solid var(--accent); }
 .callout.green { background: var(--green-soft); border-color: var(--green-line); border-left-color: var(--green-dark); }
