@@ -182,6 +182,38 @@ figure.shot.ph-img { border: 2px dashed var(--ph-dash); border-radius: var(--rad
 figure.shot.ph-img b { display: block; color: var(--heading); margin-bottom: 4px; }
 figure.shot figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 
+/* animated GIF player: first frame + play button while paused; replay / stop while playing */
+.gif-stage { position: relative; padding-top: 34px; }   /* strip above the image holds the badge and controls */
+.gif-poster { display: none; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: zoom-in; }
+.gif-stage.is-paused .gif-poster, .gif-stage.is-frames .gif-poster { display: block; }   /* frames mode: the canvas is the player */
+.gif-stage.is-paused img, .gif-stage.is-frames img { display: none; }
+.gif-stage.is-paused .gif-poster { cursor: pointer; filter: saturate(.85) brightness(.97); }
+:root[data-theme="dark"] .gif-stage.is-paused .gif-poster { filter: saturate(.85) brightness(.88); }
+:root[data-theme="dark"] .gif-stage.is-frames:not(.is-paused) .gif-poster { filter: brightness(.94); }
+.gif-badge { position: absolute; top: 2px; left: 0; padding: 3px 9px; border-radius: 999px; background: var(--blue); color: #fff;
+  font-size: 12px; font-weight: 650; letter-spacing: .02em; pointer-events: none; box-shadow: var(--shadow-sm); }
+.gif-play { position: absolute; top: calc(50% + 17px); left: 50%; transform: translate(-50%, -50%); display: none; align-items: center; gap: 10px;
+  padding: 12px 20px 12px 14px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font: inherit; font-size: 15px; font-weight: 650;
+  cursor: pointer; box-shadow: 0 6px 20px rgba(0,47,99,.35); }
+.gif-play-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--blue); font-size: 13px; padding-left: 2px; }
+.gif-stage.is-paused .gif-play { display: inline-flex; animation: gif-pulse 2.4s ease-in-out infinite; }
+.gif-play:hover, .gif-play:focus-visible { background: var(--blue-deep); }
+.gif-play:focus-visible, .gif-ctrl button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.gif-ctrl { position: absolute; top: 0; right: 0; display: flex; gap: 6px; }
+/* which buttons show: stopped → Play · playing → Pause, Replay, Stop · held → Resume, Replay, Stop
+   (Pause / Resume only when the GIF could be decoded into frames) */
+.gif-ctrl button { display: none; }
+.gif-stage:not(.is-paused) .gif-replay, .gif-stage:not(.is-paused) .gif-stop,
+.gif-stage.is-frames:not(.is-paused):not(.is-held) .gif-pause, .gif-stage.is-held .gif-resume { display: inline-block; }
+.gif-stage.is-held .gif-resume { background: var(--blue); border-color: var(--blue); color: #fff; }
+.gif-stage.is-held .gif-resume:hover { background: var(--blue-deep); color: #fff; }
+.gif-stage.is-paused .gif-start { display: inline-block; background: var(--blue); border-color: var(--blue); color: #fff; }
+.gif-stage.is-paused .gif-start:hover { background: var(--blue-deep); color: #fff; }
+.gif-ctrl button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--heading);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
+.gif-ctrl button:hover { border-color: var(--accent); color: var(--accent); }
+@keyframes gif-pulse { 0%, 100% { box-shadow: 0 6px 20px rgba(0,47,99,.35), 0 0 0 0 rgba(0,68,139,.35); } 50% { box-shadow: 0 6px 20px rgba(0,47,99,.35), 0 0 0 10px rgba(0,68,139,0); } }
+
 /* cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 16px 0 20px; }
 .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: var(--card); box-shadow: var(--shadow-sm); }
@@ -194,8 +226,10 @@ details.more { border: 1px solid var(--line); border-radius: var(--radius); back
 details.more > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--heading); }
 details.more > div { padding: 0 14px 12px; }
 
-footer.foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
-.note { font-size: 14px; color: var(--muted); }
+/* site footer below every chapter */
+.site-foot { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; }
+.site-foot p { margin: 0; }
+.site-foot b { color: var(--heading); font-weight: 600; }.note { font-size: 14px; color: var(--muted); }
 
 /* ---- documentation-site conventions (Docusaurus / VitePress style) ---- */
 /* skip link + visible keyboard focus */
@@ -279,9 +313,10 @@ tbody tr:nth-child(even) td { background: var(--blue-tint); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  .gif-stage.is-paused .gif-play { animation: none; }
 }
 @media print {
-  .hero-video { display: none; }
+  .hero-video, .gif-play, .gif-ctrl, .gif-badge { display: none !important; }
 }
 @media print {
   :root { color-scheme: light; }

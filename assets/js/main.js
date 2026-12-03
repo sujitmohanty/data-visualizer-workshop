@@ -59,7 +59,7 @@
     pager.className = 'pager';
     if (prev) pager.innerHTML += '<a class="prev" href="' + prev.getAttribute('href') + '"><small><span class="de">← Zurück</span><span class="en">← Previous</span></small>' + linkLabel(prev) + '</a>';
     if (next) pager.innerHTML += '<a class="next" href="' + next.getAttribute('href') + '"><small><span class="de">Weiter →</span><span class="en">Next →</span></small>' + linkLabel(next) + '</a>';
-    sec.insertBefore(pager, sec.querySelector('footer.foot') || null);
+    sec.appendChild(pager);
   });
   all('figure.shot figcaption').forEach(function (c) {
     c.insertAdjacentHTML('beforeend', '<span class="zoomhint"><span class="de">· Klicken zum Vergrößern</span><span class="en">· Click to enlarge</span></span>');
@@ -199,6 +199,162 @@
     img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(img); } });
   });
   lb.addEventListener('click', closeLb);
+
+  /* ---------- animated GIFs: first frame + play button, then play / pause / replay / stop ----------
+     Browsers cannot pause a GIF, so the file is decoded into its frames and played on a canvas.
+     If decoding fails (e.g. opened from file://), the plain GIF is used and only Replay / Stop are offered. */
+
+  // LZW decompression of one GIF image (returns colour indices)
+  function gifLzw(minSize, data, n) {
+    var out = new Uint8Array(n), clear = 1 << minSize, eoi = clear + 1;
+    var size = minSize + 1, mask = (1 << size) - 1, next = eoi + 1, old = -1, first = 0;
+    var prefix = new Int16Array(4096), suffix = new Uint8Array(4096), stack = new Uint8Array(4097);
+    for (var i = 0; i < clear; i++) { prefix[i] = -1; suffix[i] = i; }
+    var bits = 0, cur = 0, op = 0, dp = 0;
+    while (op < n) {
+      while (bits < size) { if (dp >= data.length) return out; cur |= data[dp++] << bits; bits += 8; }
+      var code = cur & mask; cur >>>= size; bits -= size;
+      if (code === clear) { size = minSize + 1; mask = (1 << size) - 1; next = eoi + 1; old = -1; continue; }
+      if (code === eoi) break;
+      if (old === -1) { out[op++] = suffix[code]; old = first = code; continue; }
+      var inCode = code, sp = 0;
+      if (code >= next) { stack[sp++] = first; code = old; }
+      while (code >= clear) { stack[sp++] = suffix[code]; code = prefix[code]; }
+      first = suffix[code]; stack[sp++] = first;
+      if (next < 4096) {
+        prefix[next] = old; suffix[next] = first; next++;
+        if ((next & mask) === 0 && next < 4096) { size++; mask = (1 << size) - 1; }
+      }
+      old = inCode;
+      while (sp > 0 && op < n) out[op++] = stack[--sp];
+    }
+    return out;
+  }
+  // GIF file -> { w, h, frames: [{ data: ImageData, delay: ms }] }, with transparency and disposal applied
+  function decodeGif(buf) {
+    var b = new Uint8Array(buf), p = 6;
+    function u16() { var v = b[p] | (b[p + 1] << 8); p += 2; return v; }
+    if (String.fromCharCode(b[0], b[1], b[2]) !== 'GIF') throw new Error('not a GIF');
+    var W = u16(), H = u16(), f = b[p]; p += 3;
+    var gct = null;
+    if (f & 0x80) { var gn = 3 << ((f & 7) + 1); gct = b.subarray(p, p + gn); p += gn; }
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d');
+    var frames = [], disp = 0, delay = 0, trans = -1;
+    while (p < b.length) {
+      var t = b[p++];
+      if (t === 0x3b) break;                                    // trailer
+      if (t === 0x21) {                                         // extension
+        if (b[p++] === 0xf9) {                                  // graphic control
+          p++; var pf = b[p++]; disp = (pf >> 2) & 7; delay = u16() * 10; trans = (pf & 1) ? b[p] : -1; p += 2;
+        } else { while (b[p]) p += b[p] + 1; p++; }
+        continue;
+      }
+      if (t !== 0x2c) throw new Error('bad GIF block');
+      var x = u16(), y = u16(), w = u16(), h = u16(), lf = b[p++], ct = gct;
+      if (lf & 0x80) { var ln = 3 << ((lf & 7) + 1); ct = b.subarray(p, p + ln); p += ln; }
+      var minCode = b[p++], len = 0, q = p;
+      while (b[q]) { len += b[q]; q += b[q] + 1; }
+      var data = new Uint8Array(len), o = 0;
+      while (b[p]) { var s = b[p++]; data.set(b.subarray(p, p + s), o); o += s; p += s; }
+      p++;
+      var idx = gifLzw(minCode, data, w * h);
+      var rows = [];
+      if (lf & 0x40) [[0, 8], [4, 8], [2, 4], [1, 2]].forEach(function (pass) { for (var r = pass[0]; r < h; r += pass[1]) rows.push(r); });
+      var saved = disp === 3 ? cx.getImageData(0, 0, W, H) : null;
+      var img = cx.getImageData(x, y, w, h), px = img.data;
+      for (var i = 0; i < h; i++) {
+        var dr = rows.length ? rows[i] : i;
+        for (var c = 0; c < w; c++) {
+          var k = idx[i * w + c];
+          if (k === trans) continue;
+          var j = (dr * w + c) * 4;
+          px[j] = ct[k * 3]; px[j + 1] = ct[k * 3 + 1]; px[j + 2] = ct[k * 3 + 2]; px[j + 3] = 255;
+        }
+      }
+      cx.putImageData(img, x, y);
+      frames.push({ data: cx.getImageData(0, 0, W, H), delay: delay > 10 ? delay : 100 });   // browsers treat tiny delays as 100 ms
+      if (disp === 2) cx.clearRect(x, y, w, h); else if (saved) cx.putImageData(saved, 0, 0);
+      disp = 0; delay = 0; trans = -1;
+    }
+    if (!frames.length) throw new Error('no frames');
+    return { w: W, h: H, frames: frames };
+  }
+
+  function bi(de, en) { return '<span class="de">' + de + '</span><span class="en">' + en + '</span>'; }
+  all('figure.shot.gif').forEach(function (fig) {
+    var img = fig.querySelector('img'), src = img.getAttribute('src');
+    var steps = fig.getAttribute('data-steps');
+    var stage = document.createElement('div'), poster = document.createElement('canvas');
+    stage.className = 'gif-stage is-paused';
+    poster.className = 'gif-poster'; poster.setAttribute('aria-hidden', 'true');
+    img.parentNode.insertBefore(stage, img);
+    stage.appendChild(poster); stage.appendChild(img);
+    stage.insertAdjacentHTML('beforeend',
+      '<span class="gif-badge">GIF' + (steps ? ' · ' + bi(steps + ' Schritte', steps + ' steps') : '') + '</span>' +
+      '<button type="button" class="gif-play">' +
+        '<span class="gif-play-icon" aria-hidden="true">▶</span>' +
+        bi('Animation abspielen', 'Play animation') + '</button>' +
+      '<span class="gif-ctrl">' +
+        '<button type="button" class="gif-start">▶ ' + bi('Abspielen', 'Play') + '</button>' +
+        '<button type="button" class="gif-pause">❚❚ ' + bi('Pause', 'Pause') + '</button>' +
+        '<button type="button" class="gif-resume">▶ ' + bi('Weiter', 'Resume') + '</button>' +
+        '<button type="button" class="gif-replay">↻ ' + bi('Von vorn', 'Replay') + '</button>' +
+        '<button type="button" class="gif-stop">■ ' + bi('Stopp', 'Stop') + '</button>' +
+      '</span>');
+    function btn(c) { return stage.querySelector('.gif-' + c); }
+    var pc = poster.getContext('2d'), anim = null, frame = 0, timer = null;
+
+    // state: 'stopped' (first frame + big play button), 'playing' or 'held' (paused on the current frame)
+    function setState(s) {
+      stage.classList.toggle('is-paused', s === 'stopped');
+      stage.classList.toggle('is-held', s === 'held');
+    }
+    function show(k) { frame = k; pc.putImageData(anim.frames[k].data, 0, 0); }
+    function tick() {
+      timer = setTimeout(function () { show((frame + 1) % anim.frames.length); tick(); }, anim.frames[frame].delay);
+    }
+    function halt() { clearTimeout(timer); timer = null; }
+
+    // fallback: first frame of the plain GIF as poster; a new URL restarts the GIF from frame 1
+    function drawPoster() {
+      if (anim) return;
+      try {
+        poster.width = img.naturalWidth; poster.height = img.naturalHeight;
+        pc.drawImage(img, 0, 0);
+      } catch (e) { setState('playing'); }   // no poster possible: just show the GIF
+    }
+    if (img.complete && img.naturalWidth) drawPoster(); else img.addEventListener('load', drawPoster, { once: true });
+
+    fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(function (buf) {
+        var a = decodeGif(buf);
+        anim = a; poster.width = a.w; poster.height = a.h;
+        stage.classList.add('is-frames');
+        if (stage.classList.contains('is-paused')) show(0);
+        else { img.src = src; show(0); tick(); }   // already playing as plain GIF: continue on the canvas
+      })
+      .catch(function () { /* keep the plain-GIF fallback */ });
+
+    function play() {
+      if (anim) { halt(); show(0); tick(); } else img.src = src + '?play=' + Date.now();
+      setState('playing'); btn('stop').focus();
+    }
+    function pause() { halt(); setState('held'); btn('resume').focus(); }
+    function resume() { tick(); setState('playing'); btn('pause').focus(); }
+    function stop() {
+      if (anim) { halt(); show(0); } else img.src = src;
+      setState('stopped'); btn('play').focus();
+    }
+    btn('play').addEventListener('click', play);
+    btn('start').addEventListener('click', play);
+    btn('pause').addEventListener('click', pause);
+    btn('resume').addEventListener('click', resume);
+    btn('replay').addEventListener('click', play);
+    btn('stop').addEventListener('click', stop);
+    // first frame: click starts; while playing on the canvas: click enlarges (the lightbox shows the GIF)
+    poster.addEventListener('click', function () { if (stage.classList.contains('is-paused')) play(); else openLb(img); });
+  });
 
   /* ---------- search ---------- */
   var search = $('search'), sIn = $('searchinput'), sRes = $('searchresults');
